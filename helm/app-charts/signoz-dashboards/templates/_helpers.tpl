@@ -17,6 +17,40 @@
 {{- end -}}
 {{- end -}}
 
+{{/* Resolve bundled files and runtime documents into a shared ConfigMap and mount inventory. */}}
+{{- define "signoz-dashboards.documents" -}}
+{{- $documents := dict -}}
+{{- range $kind := list "dashboards" "alerts" -}}
+  {{- $entries := dict -}}
+  {{- if $.Values.includeBundled -}}
+    {{- range $path, $_ := $.Files.Glob (printf "%s/*.json" $kind) -}}
+      {{- $_ := set $entries (base $path) (dict "name" (include "signoz-dashboards.configMapName" $path) "content" ($.Files.Get $path)) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $runtime := get $.Values $kind | default dict -}}
+  {{- if not (kindIs "map" $runtime) -}}
+    {{- fail (printf "%s must be a map keyed by filename stem" $kind) -}}
+  {{- end -}}
+  {{- range $stem, $document := $runtime -}}
+    {{- if or (gt (len $stem) 250) (not (regexMatch "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$" $stem)) -}}
+      {{- fail (printf "%s.%s is not a valid filename stem" $kind $stem) -}}
+    {{- end -}}
+    {{- $content := mustToJson $document -}}
+    {{- if kindIs "string" $document -}}
+      {{- $content = $document -}}
+      {{- $document = mustFromJson $content -}}
+    {{- end -}}
+    {{- if not (kindIs "map" $document) -}}
+      {{- fail (printf "%s.%s must be a YAML object or JSON object string" $kind $stem) -}}
+    {{- end -}}
+    {{- $name := include "signoz-dashboards.safeName" (printf "%s-signoz-runtime-%s-%s" $.Release.Name $kind $stem) -}}
+    {{- $_ := set $entries (printf "%s.json" $stem) (dict "name" $name "content" $content) -}}
+  {{- end -}}
+  {{- $_ := set $documents $kind $entries -}}
+{{- end -}}
+{{- $documents | toJson -}}
+{{- end -}}
+
 {{- define "signoz-dashboards.jobName" -}}
 {{- include "signoz-dashboards.safeName" (printf "%s-signoz-setup" .Release.Name) -}}
 {{- end -}}

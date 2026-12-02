@@ -1,0 +1,22 @@
+## Copyright (c) 2026, Oracle and/or its affiliates.
+## Licensed under the Universal Permissive License v1.0 as shown at http://oss.oracle.com/licenses/upl.
+{{ $settings := index .Values "signoz-dashboards" -}}
+{{- if $settings.enabled -}}
+  {{- if not .Values.signoz.enabled -}}
+    {{- fail "signoz-dashboards.enabled requires signoz.enabled" -}}
+  {{- end -}}
+  {{- $child := index .Subcharts "signoz-dashboards" -}}
+  {{- $name := include "signoz-dashboards.safeName" (printf "%s-signoz-custom-import" .Release.Name) -}}
+  {{- include "signoz-dashboards.job" (dict
+    "context" $child
+    "name" $name
+    "weight" 30
+    "url" (include "obaas.signoz.serviceURL" .)
+    "secretName" (include "obaas.signoz.secretName" .)
+    "imagePullSecrets" (include "obaas.imagePullSecrets" (dict
+      "local" $child.Values.imagePullSecrets
+      "global" .Values.global.imagePullSecrets
+      "secretName" .Values.global.imagePullSecretName
+    ))
+  ) -}}
+{{- end -}}
