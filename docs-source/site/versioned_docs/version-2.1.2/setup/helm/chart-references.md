@@ -55,12 +55,6 @@ component; do not copy the complete dependency values into OBaaS documentation.
       <td><a href="https://github.com/envoyproxy/gateway/blob/0260554fd4f33b787aad77a129fc0ffeb00c1f29/charts/gateway-helm/values.tmpl.yaml" target="_blank" rel="noopener noreferrer">values template</a></td>
     </tr>
     <tr>
-      <th scope="row"><code>ingress-nginx</code></th>
-      <td>4.15.1</td>
-      <td><a href="https://github.com/kubernetes/ingress-nginx/blob/controller-v1.15.1/charts/ingress-nginx/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/kubernetes/ingress-nginx/blob/controller-v1.15.1/charts/ingress-nginx/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
-    </tr>
-    <tr>
       <th scope="row"><code>k8s-infra</code></th>
       <td>0.15.0</td>
       <td><a href="https://github.com/SigNoz/charts/blob/signoz-0.142.1/charts/k8s-infra/README.md" target="_blank" rel="noopener noreferrer">README</a></td>

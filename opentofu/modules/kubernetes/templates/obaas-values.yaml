@@ -2,10 +2,6 @@
 # All rights reserved. The Universal Permissive License (UPL), Version 1.0 as shown at http://oss.oracle.com/licenses/upl
 # spell-checker: disable
 
-#-- Included in OKE as add-on
-ingress-nginx:
-  enabled: false
-
 #-- Deploy Envoy Gateway
 gateway-helm:
   enabled: false

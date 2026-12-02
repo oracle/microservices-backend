@@ -73,7 +73,7 @@ Resolve deployment choices before the command that installs OBaaS. For a new clu
 | `<cert-manager-owner>` | Helm release or OKE `CertManager` add-on; record the actual namespace and owner. |
 | `<database-type>` | `SIDB-FREE`, `ADB-FREE`, `ADB-S`, or `OTHER`. |
 | `<storage-class>` | StorageClass selected for persistent components. |
-| `<access-path>` | Envoy Gateway by default, deprecated ingress-nginx when explicitly enabled, both, OCI Native Ingress, other existing external access, or port-forward-only. |
+| `<access-path>` | Envoy Gateway by default, OCI Native Ingress, other existing external access, or port-forward-only. |
 | `<registry-mode>` | Public registries, private registry, air-gapped, OCIR, or local cluster images. |
 | `<cloudbank-dbname>` | Database prefix used by CloudBank scripts. |
 | `<cloudbank-image-tag>` | CloudBank image tag, default `0.0.1-SNAPSHOT`. |
@@ -174,7 +174,7 @@ At handoff, verify:
 - `app_name` matches the application namespace, and the `kubeconfig_cmd` output or generated `cfgmgt/stage/kubeconfig` selects the intended cluster and authentication profile.
 - The generated `obaas-prereqs-values.yaml` and `obaas-values.yaml` match the database, secret names, registry, access path, and optional components. Run `PRE-008` on the generated values when available.
 - Automatic installation uses release `obaas-prereqs` in `obaas-system` and release `obaas` in the `app_name` namespace. Record those identities and verify them before CloudBank deployment.
-- OKE add-on ownership and readiness meet `AGENTS.md`. The templates use OCI Native Ingress (`native-ic`) and disable the bundled Envoy Gateway and ingress-nginx controllers. Verify the native controller, IngressClass, load balancer, and gateway route for this access path.
+- OKE add-on ownership and readiness meet `AGENTS.md`. The templates use OCI Native Ingress (`native-ic`) and disable the bundled Envoy Gateway controller. Verify the native controller, IngressClass, load balancer, and gateway route for this access path.
 
 Use `OCI Infrastructure` mode when values need adjustment or cluster preflight must complete before the first Helm install. This mode generates the staged files while leaving Kubernetes manifest application and Helm installation to the operator. Follow the OCI provisioning handoff in `AGENTS.md` before installing charts.
 
@@ -196,7 +196,7 @@ Use this matrix as the master list for each run. Mark each test `Pass`, `Fail`, 
 | PRE-003 | Preflight | Verify Helm access. | `helm version` and `helm list -A` succeed. | Helm output |
 | PRE-004 | Preflight | Verify cluster capacity policy. | Full validation meets requirements, or local deviations are recorded. | node describe |
 | PRE-005 | Preflight | Verify storage classes and RWX support decision. | Selected storage class and RWX status are recorded. | storageclass output |
-| PRE-006 | Preflight | Verify external access strategy. | Envoy Gateway, explicit ingress-nginx opt-in, both, OCI Native Ingress, other existing access, or port-forward-only path is verified. | service, ingress, gateway, controller and load balancer evidence |
+| PRE-006 | Preflight | Verify external access strategy. | Envoy Gateway, OCI Native Ingress, other existing external access, or port forwarding is verified. | service, ingress, gateway, controller and load balancer evidence |
 | PRE-007 | Preflight | Verify chart source and version. | Both charts are installed from this checkout's `helm/infra-charts/` paths and match the recorded chart and app versions. OCI test inputs set `k8s_use_local_charts=true`. | Chart.yaml, effective test inputs, Helm command/chart-path output and installed release metadata |
 | PRE-008 | Preflight | Render selected chart values. | `helm lint` and `helm template` succeed for both charts; rendered output reflects selected optional components. | lint and rendered-manifest output |
 | INST-001 | Install | Install or verify cert-manager. | Owner-specific checks in AGENTS.md pass: Helm release deployed or OKE CertManager add-on healthy; deployments available and CRDs present. A pending or missing Helm release fails a Helm-owned install. | ownership, Helm or OKE add-on status, readiness and CRDs; failure logs/events |
@@ -350,7 +350,7 @@ Map generated load to dashboard expectations:
 | Dashboard or View | Data To Generate Before Capture |
 | --- | --- |
 | SigNoz Services, APM Metrics, HTTP API Monitoring | Repeated CloudBank API requests through APISIX. |
-| Apache APISIX and Envoy Gateway by default; NGINX only when ingress-nginx is explicitly enabled | Gateway-routed CloudBank API requests. |
+| Apache APISIX and the selected external access path | Gateway-routed CloudBank API requests. |
 | Spring Boot Observability, Spring Boot 3.x Statistics, JVM Metrics | CloudBank service requests plus actuator or metrics scraping evidence. |
 | DB Calls Monitoring, Oracle Database Dashboard | CloudBank account, deposit, journal, and transfer operations that touch the database. |
 | MicroTx | CloudBank transfer workflow for coordinator/LRA telemetry when `otmm.coordinator.enabled=true`; MicroTx Workflow Server health, logs, and metrics when `otmm.workflowServer.enabled=true`. |
@@ -469,7 +469,6 @@ Capture evidence for:
   - Host Metrics (k8s)
   - HTTP API Monitoring
   - JVM Metrics
-  - NGINX (OTEL), if ingress-nginx is enabled
 - MicroTx dashboard, if `otmm.coordinator.enabled=true`, after CloudBank transfer workflow load has been generated
 - Kafka Server Monitoring Dashboard, if Kafka is enabled, after producer/consumer load has been generated
 - Helidon Main Dashboard, Helidon MP Details, and Helidon JVM Details, only when `customer-helidon`, `helidon-producer`, `helidon-consumer`, or another Helidon MP workload is deployed
@@ -645,7 +644,6 @@ Expected:
 - Each OBaaS release is healthy.
 - Each Eureka instance shows only services from its namespace.
 - Each SigNoz instance shows only telemetry from its namespace.
-- Ingress-nginx class names, controller values, and election IDs are unique when deprecated ingress-nginx is explicitly enabled for both tenants.
 - When Coherence is enabled in either tenant, each release owns a uniquely named Coherence CR in its application namespace.
 
 ### BYODB

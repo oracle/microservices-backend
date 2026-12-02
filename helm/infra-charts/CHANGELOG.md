@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove the bundled ingress-nginx controller, APISIX Ingress, and controller dashboard. Envoy Gateway remains enabled by default.
 - Require Kubernetes 1.36–1.37 for `obaas` and `obaas-prereqs`.
 - Integrate the refreshed Oracle Database Operator 0.2.0 chart for operator 2.2.0, with strict values validation, `namespaceOverride`, a dedicated ServiceAccount, and release-specific cluster RBAC and webhook names.
 - Improve APISIX Eureka discovery resilience by configuring direct endpoints for all three Eureka replicas and increasing registry send and read timeouts.

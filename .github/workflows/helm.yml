@@ -64,7 +64,6 @@ jobs:
         # required because `helm dependency build` resolves by repository
         # URL via `helm repo list`, not by fetching the URL directly.
         run: |
-          helm repo add --force-update ingress-nginx https://kubernetes.github.io/ingress-nginx
           helm repo add --force-update signoz https://charts.signoz.io
           helm repo add --force-update apisix https://apache.github.io/apisix-helm-chart
           helm repo add --force-update ai-optimizer https://oracle.github.io/ai-optimizer/helm

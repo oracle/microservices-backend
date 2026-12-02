@@ -30,7 +30,7 @@ global:
 
 # -----------------------
 # -- OBaaS Components
-# Default access uses Envoy Gateway. Legacy ingress-nginx is disabled unless explicitly enabled.
+# Default access uses Envoy Gateway.
 
 # Service Discovery
 eureka:
@@ -39,9 +39,6 @@ eureka:
 # API Gateway
 apisix:
   enabled: true
-
-ingress-nginx:
-  enabled: false
 
 # Platform Services
 admin-server:
