@@ -3,69 +3,112 @@ title: Custom dashboards and alerts
 sidebar_position: 5.5
 ---
 
-Use `helm/app-charts/signoz-dashboards` to import your own dashboards and alerts
-into an existing OBaaS SigNoz instance. Install it as a separate Helm release in
-the same namespace as OBaaS.
+Import custom dashboards and alert rules when you install or upgrade OBaaS.
+You can also import them into an existing SigNoz instance with a separate Helm
+release.
 
-## 1. Prepare your JSON files
+## Prepare your definitions
 
-**Dashboards**
+Export each dashboard as JSON from SigNoz. For native alert rules, use
+`helm/app-charts/signoz-dashboards/alerts/example.json` in the OBaaS repository
+as a starting point. The importer also accepts a `schemaVersion: 1` inventory
+containing an `alerts` array. See the chart's
+`scripts/import-dashboards.py` for supported inventory settings.
 
-1. Export each dashboard as JSON from SigNoz.
-2. Copy the files into `helm/app-charts/signoz-dashboards/dashboards/`.
-3. Remove `sample-application.json` if you do not want the sample dashboard.
+Use unique dashboard titles and alert names. Review selectors, thresholds,
+and enabled settings before importing. Create referenced notification channels
+or configure a routing policy and set `notificationSettings.usePolicy: true`
+on the rule.
 
-**Alerts**
+## Import with OBaaS
 
-1. Add your alert definitions to `helm/app-charts/signoz-dashboards/alerts/`,
-   using the included `example.json` as a template. For multiple alerts in one
-   file, follow the inventory format in the chart's `tests/fixtures/inventory.json`.
-2. Set namespace selectors, thresholds, and enabled settings for your environment.
-3. Create referenced notification channels in SigNoz. For individual alert
-   definitions using routing policies, set `notificationSettings.usePolicy: true`
-   and configure a matching policy in SigNoz instead.
-4. Remove `alerts/example.json` if you do not want the sample alert. Otherwise,
-   it is imported disabled and uses notification policy routing.
+Save custom definitions under `signoz-dashboards.dashboards` and
+`signoz-dashboards.alerts` in a Helm values file. Each map key is a filename
+stem. Each value is the complete export or rule as a YAML object or JSON
+string. Provide at least one dashboard or alert.
 
-Use unique filenames, dashboard titles, and alert names. Only `.json` files
-directly inside these directories are imported. Include at least one dashboard or
-alert file, and keep credentials out of the files.
+For example, save this as `custom-signoz.yaml`:
 
-## 2. Install or update
+```yaml
+signoz-dashboards:
+  enabled: true
+  dashboards:
+    overview:
+      version: v5
+      title: Application Overview
+      description: Dashboard provisioned through Helm values.
+      tags: []
+      variables: {}
+      layout: []
+      panelMap: {}
+      widgets: []
+```
 
-You need Helm, access to the cluster, and a healthy OBaaS SigNoz instance. See
-[Access SigNoz](./access.md) for connection and credential instructions.
+Layer the values file after your normal OBaaS values. You can also pass
+additional JSON files at install time with `--set-file`:
 
-From the repository root, run:
+```bash
+helm upgrade --install <app-release> helm/infra-charts/obaas \
+  --namespace <application-namespace> \
+  -f <obaas-values-file> \
+  -f custom-signoz.yaml \
+  --set-file 'signoz-dashboards.alerts.restarts=./restarts.json' \
+  --timeout 15m
+```
+
+Use `--set signoz-dashboards.enabled=true` if you pass all definitions on
+the command line. Use `--set-json` to pass a complete JSON object inline or
+`--set-string 'signoz-dashboards.dashboards.overview.title=Production Overview'`
+to override a field in a dashboard supplied as an object.
+
+OBaaS must have SigNoz enabled. The custom import Job uses the release's SigNoz
+Service and credential Secret. It runs after the built-in SigNoz setup Job.
+The dependency's sample files are excluded by default.
+
+## Import with a separate Helm release
+
+Use the standalone chart to import definitions independently of an OBaaS
+upgrade. Install it in the same namespace as OBaaS. Point it at the platform
+release and a SigNoz credential Secret containing `email` and `password`.
+Drop the `signoz-dashboards` prefix from the dashboard and alert values for
+a standalone install.
+
+For example, run from the repository root:
 
 ```bash
 helm upgrade --install my-dashboards helm/app-charts/signoz-dashboards \
   --namespace <application-namespace> \
-  --set signoz.releaseName=<OBaaS-release-name> \
+  --set signoz.releaseName=<app-release> \
   --set signoz.auth.existingSecret=signoz-authn \
+  --set includeBundled=false \
+  --set-file 'dashboards.overview=./overview.json' \
+  --set-file 'alerts.restarts=./restarts.json' \
   --timeout 15m
 ```
 
-Use the OBaaS namespace and platform release name. Change `signoz-authn` if your
-SigNoz credential Secret has another name; it must contain `email` and `password`.
+The standalone chart can also import JSON files placed directly in its
+`dashboards/` and `alerts/` directories. Omit `--set includeBundled=false`
+to include those files.
 
-After changing your JSON files, rerun the same command with the same release name.
-Matching dashboard titles are replaced, and alerts managed by this release are
-updated. Keep edits in the JSON files because imports overwrite changes made in
-SigNoz. Choose names that do not conflict with existing dashboards or alerts.
+## Verify and update imports
 
-Removing files or uninstalling this chart leaves imported dashboards and alerts
-in SigNoz. Delete unwanted items in SigNoz.
-
-## 3. Verify
-
-Open SigNoz and confirm the imported dashboards and alerts appear. Review alert
+Open SigNoz and confirm the imported dashboards and alerts appear. See
+[Access SigNoz](./access.md) for connection instructions. Review alert
 settings and test notification routing before enabling alerts.
 
-If the import fails, inspect the release and import logs:
+After changing your definitions, rerun the same Helm command with the complete
+set of desired definitions. Imports replace matching dashboard titles and
+update matching alerts managed by that Helm release. Removing a definition or
+uninstalling the release leaves the imported item in SigNoz. Delete unwanted
+items in SigNoz.
+
+If an import fails, check the Helm release and the Job logs. For an import
+through OBaaS:
 
 ```bash
-helm status my-dashboards -n <application-namespace>
-kubectl logs -n <application-namespace> job/my-dashboards-signoz-setup \
-  -c signoz-setup
+helm status <app-release> -n <application-namespace>
+kubectl logs -n <application-namespace> job/<app-release>-signoz-custom-import
 ```
+
+For a separate Helm release, use its release name and the
+`<release-name>-signoz-setup` Job.

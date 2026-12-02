@@ -179,6 +179,10 @@ Honors signoz.nameOverride and signoz.fullnameOverride from parent values.
 {{- end -}}
 {{- end -}}
 
+{{- define "obaas.signoz.serviceURL" -}}
+{{- printf "http://%s:%v" (include "obaas.signoz.fullname" .) .Values.signoz.signoz.service.port -}}
+{{- end -}}
+
 {{/*
 Generate a random password for database credentials
 */}}

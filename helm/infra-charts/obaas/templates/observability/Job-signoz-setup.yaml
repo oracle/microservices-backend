@@ -34,7 +34,7 @@ spec:
       - command: ["python3", "-u", "/signoz-setup/setup.py"]
         env:
         - name: SIGNOZ_URL
-          value: "http://{{ .Release.Name }}-signoz:8080"
+          value: {{ include "obaas.signoz.serviceURL" . | quote }}
         image: {{ .Values.signoz.setup.image.registry }}/{{ .Values.signoz.setup.image.repository }}:{{ .Values.signoz.setup.image.tag }}
         name: signoz-setup
         volumeMounts:
