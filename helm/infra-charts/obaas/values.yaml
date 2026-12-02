@@ -794,6 +794,16 @@ database:
     # fingerprint: ""
     # region: ""
 
+# Custom SigNoz imports run after OBaaS's built-in dashboard setup.
+signoz-dashboards:
+  enabled: false
+  includeBundled: false
+  # Map filename stems to SigNoz export objects or JSON strings.
+  dashboards: {}
+  alerts: {}
+  job:
+    renderFromParent: true
+
 signoz:
   enabled: true
   # Disable only during the first ClickHouse upgrade pass; re-enable for SigNoz.

@@ -32,6 +32,10 @@ dependencies:
     version: "0.142.1"
     repository: https://charts.signoz.io
     condition: signoz.enabled
+  - name: signoz-dashboards
+    version: "0.1.4"
+    repository: "file://../../app-charts/signoz-dashboards"
+    condition: signoz-dashboards.enabled
   - name: apisix
     version: "2.17.0"
     repository: https://apache.github.io/apisix-helm-chart

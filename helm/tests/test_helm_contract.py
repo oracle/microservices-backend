@@ -57,6 +57,45 @@ def test_default_chart_renders_core_resources():
         _resource_names(result.stdout, "Service")
     )
     assert "contract-eureka" in _resource_names(result.stdout, "StatefulSet")
+    assert "contract-signoz-custom-import" not in _resource_names(result.stdout, "Job")
+
+
+def test_custom_signoz_import_uses_parent_settings_after_setup():
+    result = _render(
+        "signoz-dashboards.enabled=true",
+        "signoz-dashboards.dashboards.overview.version=v5",
+        "signoz-dashboards.dashboards.overview.title=Application Overview",
+        "signoz-dashboards.alerts.restarts.alert=Container Restarts",
+        "signoz.auth.existingSecret=custom-signoz-auth",
+        "signoz.fullnameOverride=custom-signoz",
+        "signoz.signoz.service.port=18080",
+    )
+    assert result.returncode == 0, result.stderr[:500]
+
+    jobs = {item["metadata"]["name"]: item for item in _docs(result.stdout) if item["kind"] == "Job"}
+    setup = jobs["contract-signoz-setup"]
+    importer = jobs["contract-signoz-custom-import"]
+    assert importer["apiVersion"] == "batch/v1"
+    annotation = "helm.sh/hook-weight"
+    assert int(importer["metadata"]["annotations"][annotation]) > int(setup["metadata"]["annotations"][annotation])
+    pod_spec = importer["spec"]["template"]["spec"]
+    env = {var["name"]: var["value"] for var in pod_spec["containers"][0]["env"]}
+    assert env["SIGNOZ_URL"] == "http://custom-signoz:18080"
+    volumes = {volume["name"]: volume for volume in pod_spec["volumes"]}
+    assert volumes["signoz-authn"]["secret"]["secretName"] == "custom-signoz-auth"
+    for kind, expected in (("dashboards", "overview.json"), ("alerts", "restarts.json")):
+        sources = volumes[kind]["projected"]["sources"]
+        assert [item["path"] for source in sources for item in source["configMap"]["items"]] == [expected]
+
+
+def test_custom_signoz_import_requires_signoz():
+    result = _render(
+        "signoz.enabled=false",
+        "signoz-dashboards.enabled=true",
+        "signoz-dashboards.dashboards.overview.title=Application Overview",
+    )
+    assert result.returncode != 0
+    assert "signoz-dashboards.enabled requires signoz.enabled" in result.stderr
 
 
 def test_invalid_database_type_is_rejected():

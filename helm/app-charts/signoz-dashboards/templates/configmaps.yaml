@@ -1,18 +1,19 @@
-{{- $files := .Files.Glob "{dashboards,alerts}/*.json" -}}
-{{- if eq (len $files) 0 -}}
-{{- fail "Add at least one dashboard or alert JSON file to dashboards/ or alerts/ before installing" -}}
+{{- $documents := include "signoz-dashboards.documents" . | fromJson -}}
+{{- if not (or $documents.dashboards $documents.alerts) -}}
+{{- fail "Supply at least one dashboard or alert through values or bundled JSON files before installing" -}}
 {{- end -}}
 {{- $names := dict -}}
 {{- $_ := set $names (include "signoz-dashboards.scriptName" .) true -}}
-{{- range $path, $_ := $files }}
-{{- $name := include "signoz-dashboards.configMapName" $path -}}
+{{- range $kind, $entries := $documents }}
+{{- range $filename, $document := $entries }}
+{{- $name := $document.name -}}
 {{- if hasKey $names $name -}}
 {{- fail (printf "Dashboard/alert ConfigMap name collision: %s" $name) -}}
 {{- end -}}
 {{- $_ := set $names $name true -}}
-{{- $content := $.Files.Get $path -}}
+{{- $content := $document.content -}}
 {{- if gt (len $content) 1048576 -}}
-{{- fail (printf "%s exceeds the 1 MiB ConfigMap data limit" $path) -}}
+{{- fail (printf "%s/%s exceeds the 1 MiB ConfigMap data limit" $kind $filename) -}}
 {{- end }}
 ---
 apiVersion: v1
@@ -24,8 +25,9 @@ metadata:
     app.kubernetes.io/name: signoz-dashboards
     app.kubernetes.io/instance: {{ $.Release.Name }}
 data:
-  {{ if hasPrefix "alerts/" $path }}alert.json{{ else }}dashboard.json{{ end }}: |-
+  {{ $kind | trimSuffix "s" }}.json: |2-
 {{ $content | indent 4 }}
+{{- end }}
 {{- end }}
 ---
 apiVersion: v1

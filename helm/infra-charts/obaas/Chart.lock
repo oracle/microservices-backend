@@ -8,11 +8,14 @@ dependencies:
 - name: signoz
   repository: https://charts.signoz.io
   version: 0.142.1
+- name: signoz-dashboards
+  repository: file://../../app-charts/signoz-dashboards
+  version: 0.1.4
 - name: apisix
   repository: https://apache.github.io/apisix-helm-chart
   version: 2.17.0
 - name: ai-optimizer
   repository: https://oracle.github.io/ai-optimizer/helm
   version: 2.0.3
-digest: sha256:b8633afe9a6fe56dc298e7c4a6652941ae8d89760cb907468b40bb1543c2b754
-generated: "2026-12-02T16:33:59.262844Z"
+digest: sha256:442ce0b5a74c23ad7060917999f329a4ec8d3411fd13b69d826c31a5e881ffa8
+generated: "2026-12-02T08:43:41.00075-08:00"
