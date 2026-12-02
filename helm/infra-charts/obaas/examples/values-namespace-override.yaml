@@ -21,21 +21,3 @@
 # -- Global Configuration
 global:
   imagePullSecrets: []
-
-# -----------------------
-# -- Ingress Controller Scope
-# This optional legacy ingress-nginx configuration is kept for explicit opt-in installs.
-
-ingress-nginx:
-  enabled: false
-  controller:
-    # Scope to release namespace only (default: true)
-    scope:
-      enabled: true
-    # To watch a specific namespace instead:
-    # scope:
-    #   enabled: true
-    #   namespace: "my-apps-namespace"
-    # To watch all namespaces:
-    # scope:
-    #   enabled: false

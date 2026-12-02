@@ -13,9 +13,6 @@ database:
 gateway-helm:
   enabled: true
 
-ingress-nginx:
-  enabled: false
-
 eureka:
   enabled: true
   replicas: 1
