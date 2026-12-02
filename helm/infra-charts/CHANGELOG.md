@@ -136,6 +136,9 @@ AppVersion: 2.1.0
 
 - Production release of 2.1.0
 
-# TBD
+# 0.1.4 - TBA
 
 AppVersion 2.1.2
+
+- Remove deprecated NGINX Ingress Controller
+

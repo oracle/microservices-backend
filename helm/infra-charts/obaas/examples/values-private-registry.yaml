@@ -73,11 +73,6 @@ global:
         registry: myregistry.example.com
         repository: alpine/k8s
         tag: "1.36.4"
-    nginx:
-      image:
-        registry: myregistry.example.com
-        repository: nginx
-        tag: "alpine"
 
 # =============================================================================
 # OBaaS Components Configuration
@@ -314,41 +309,6 @@ gateway-helm:
         image: "myregistry.example.com/envoyproxy/ratelimit:8fe6ea42"
         pullPolicy: IfNotPresent
         pullSecrets: *imagePullSecrets
-
-# =============================================================================
-# Subcharts - Ingress NGINX
-# =============================================================================
-# Default registry: registry.k8s.io
-
-ingress-nginx:
-  enabled: false
-  # ingress-nginx requires [{name: ...}] format (upstream chart, cannot use string anchor)
-  imagePullSecrets:
-    - name: *secretName
-  controller:
-    metrics:
-      enabled: true
-    podAnnotations:
-      "signoz.io/scrape": "true"
-      "signoz.io/port": "10254"
-      "signoz.io/path": "/metrics"
-    # Scope to release namespace only (default is false - watches all namespaces)
-    scope:
-      enabled: true
-    # Uncomment to override the default image registry
-    image:
-      registry: myregistry.example.com  # Default: registry.k8s.io
-      image: ingress-nginx/controller
-      tag: "v1.15.1"
-      digest: "sha256:594ceea76b01c592858f803f9ff4d2cb40542cae2060410b2c95f75907d659e1"
-    admissionWebhooks:
-      patch:
-        image:
-          registry: myregistry.example.com
-          image: ingress-nginx/kube-webhook-certgen
-          tag: "v1.6.9"
-          digest: "sha256:01038e7de14b78d702d2849c3aad72fd25903c4765af63cf16aa3398f5d5f2dd"
-
 
 # =============================================================================
 # Subcharts - APISIX

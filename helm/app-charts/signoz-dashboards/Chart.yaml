@@ -4,5 +4,5 @@ apiVersion: v2
 name: signoz-dashboards
 description: Sample chart for installing user dashboards and alert rules into an existing OBaaS SigNoz instance
 type: application
-version: 0.1.3
+version: 0.1.4
 appVersion: "2.1.2"
