@@ -11,7 +11,7 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ .Release.Name }}
     app.kubernetes.io/component: service-discovery
-    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    helm.sh/chart: {{ include "obaas.chart" . }}
 spec:
   type: ExternalName
   externalName: {{ .Release.Name }}-eureka.{{ .Release.Namespace }}.svc.cluster.local

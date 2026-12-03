@@ -13,7 +13,7 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ .Release.Name }}
     app.kubernetes.io/component: observability
-    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    helm.sh/chart: {{ include "obaas.chart" . }}
 spec:
   backoffLimit: 6
   completions: 1
@@ -148,7 +148,7 @@ spec:
           done
           echo "query-service ready."
       - name: signoz-id-discovery
-        image: {{ .Values.signoz.clickhouse.image.registry }}/{{ .Values.signoz.clickhouse.image.repository }}:{{ .Values.signoz.clickhouse.image.tag | default .Chart.AppVersion }}
+        image: {{ .Values.signoz.clickhouse.image.registry }}/{{ .Values.signoz.clickhouse.image.repository }}:{{ .Values.signoz.clickhouse.image.tag | default (first (splitList "+" .Chart.AppVersion)) }}
         command:
         - sh
         - -c

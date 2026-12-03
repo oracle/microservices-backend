@@ -9,7 +9,7 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ .Release.Name }}
     app.kubernetes.io/component: observability
-    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    helm.sh/chart: {{ include "obaas.chart" . }}
 data:
 {{ (.Files.Glob "dashboards/1/*").AsConfig | indent 2 }}
 ---
@@ -21,7 +21,7 @@ metadata:
   labels:
     app.kubernetes.io/name: {{ .Release.Name }}
     app.kubernetes.io/component: observability
-    helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    helm.sh/chart: {{ include "obaas.chart" . }}
 data:
 {{ (.Files.Glob "dashboards/2/*").AsConfig | indent 2 }}
 {{- end }}
