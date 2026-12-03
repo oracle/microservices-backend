@@ -30,7 +30,7 @@ global:
 
 # -----------------------
 # -- OBaaS Components
-# Default access uses Envoy Gateway. Legacy ingress-nginx is disabled unless explicitly enabled.
+# Default access uses Envoy Gateway.
 
 # Service Discovery
 eureka:
@@ -39,9 +39,6 @@ eureka:
 # API Gateway
 apisix:
   enabled: true
-
-ingress-nginx:
-  enabled: false
 
 # Platform Services
 admin-server:
@@ -63,10 +60,6 @@ otmm:
 oracle-database-exporter:
   enabled: true
 
-# Observability
-signoz:
-  enabled: true
-
 # AI Optimizer (disabled by default)
 ai-optimizer:
   enabled: false
@@ -85,11 +78,13 @@ kafka:
   # automatically via the signoz.io/scrape pod annotation.
   metricsEnabled: true
 
+# Observability
 # Scrape Kafka broker/topic/partition/consumer-group facts (broker count,
 # topic count, consumer lag, replicas, offsets) into SigNoz via the OTel
 # collector's kafkametrics receiver, for the "Kafka Server Monitoring
 # Dashboard".
 signoz:
+  enabled: true
   otelCollector:
     config:
       receivers:

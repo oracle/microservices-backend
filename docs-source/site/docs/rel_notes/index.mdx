@@ -64,11 +64,11 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 
 Components that are deprecated in this release may be removed in a future release.
 
-* NGINX Ingress Controller is deprecated in this release due to deprecation of the Ingress API in Kubernetes, in favor of the new Gateway API. It is disabled by default and remains available only when explicitly enabled.
 * Coherence Operator is deprecated in this release.
 
 ### Replacements/changes/updates in this Release
 
+* The OBaaS chart removes the bundled ingress-nginx controller. If your release uses it, [migrate external access before upgrading](../setup/helm/planning.md#choose-cluster-access-option).
 * Conductor-OSS is replaced with Oracle Transaction Manager For Microservices (MicroTx) Workflow (based on Conductor-OSS)
 
 ### OBaaS Helm Charts - Complete Image List
@@ -183,11 +183,6 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
       <th scope="row">External Secrets</th>
       <td><code>ghcr.io/external-secrets/external-secrets</code></td>
       <td>2.10.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Ingress NGINX Controller</th>
-      <td><code>registry.k8s.io/ingress-nginx/controller</code></td>
-      <td>v1.15.1</td>
     </tr>
     <tr>
       <th scope="row">Kafka</th>

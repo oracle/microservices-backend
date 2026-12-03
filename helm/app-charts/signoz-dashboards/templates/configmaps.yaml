@@ -1,0 +1,44 @@
+{{- $documents := include "signoz-dashboards.documents" . | fromJson -}}
+{{- if not (or $documents.dashboards $documents.alerts) -}}
+{{- fail "Supply at least one dashboard or alert through values or bundled JSON files before installing" -}}
+{{- end -}}
+{{- $names := dict -}}
+{{- $_ := set $names (include "signoz-dashboards.scriptName" .) true -}}
+{{- range $kind, $entries := $documents }}
+{{- range $filename, $document := $entries }}
+{{- $name := $document.name -}}
+{{- if hasKey $names $name -}}
+{{- fail (printf "Dashboard/alert ConfigMap name collision: %s" $name) -}}
+{{- end -}}
+{{- $_ := set $names $name true -}}
+{{- $content := $document.content -}}
+{{- if gt (len $content) 1048576 -}}
+{{- fail (printf "%s/%s exceeds the 1 MiB ConfigMap data limit" $kind $filename) -}}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: signoz-dashboards
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+data:
+  {{ $kind | trimSuffix "s" }}.json: |2-
+{{ $content | indent 4 }}
+{{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "signoz-dashboards.scriptName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: signoz-dashboards
+    app.kubernetes.io/instance: {{ .Release.Name }}
+data:
+  import-dashboards.py: |-
+{{ .Files.Get "scripts/import-dashboards.py" | indent 4 }}
+

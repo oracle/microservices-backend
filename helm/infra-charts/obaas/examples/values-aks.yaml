@@ -37,7 +37,3 @@ signoz:
 gateway-helm:
   service:
     type: ClusterIP
-
-## Legacy ingress APIs are disabled by default.
-ingress-nginx:
-  enabled: false
