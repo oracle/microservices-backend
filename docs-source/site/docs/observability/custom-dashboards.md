@@ -103,9 +103,12 @@ that Helm release in place. Dashboard IDs and URLs are preserved.
 To adopt an existing dashboard, set `signoz-dashboards.dashboardAdopt` to a map
 from its exact title to the SigNoz ID shown in its dashboard URL. Use
 `dashboardAdopt` with the standalone chart. Remove the entry after a successful
-adoption. On OBaaS 2.1.2, supply a v6 dashboard export when editing or adopting
-an existing dashboard. SigNoz accepts v4/v5 exports when creating a dashboard,
-and the importer skips repeat imports of an unchanged v4/v5 definition.
+adoption.
+
+When editing or adopting a dashboard, use the current export format from your
+target SigNoz instance. If SigNoz converted an older export when creating a
+dashboard, the importer skips repeat imports of that definition while it remains
+unchanged.
 
 Removing a definition or uninstalling the release leaves the imported item
 in SigNoz. Delete unwanted items in SigNoz.

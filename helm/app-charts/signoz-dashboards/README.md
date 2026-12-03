@@ -115,14 +115,14 @@ dashboardAdopt:
 ```
 
 The importer rejects ambiguous matches and dashboards managed by another
-release. On SigNoz versions that serve the V2 API, use a v6 export to edit or
-adopt an existing dashboard. The V2 API converts v4/v5 exports at creation.
-The importer skips repeat imports of the same v4/v5 definition on that API.
-Instances serving the V1 API support v4/v5 updates directly.
+release. When editing or adopting an existing dashboard, use the current export
+format from your target SigNoz instance. If SigNoz converted an older export
+when creating a dashboard, the importer skips repeat imports of that definition
+while it remains unchanged.
 
-The importer reserves the `obaas_helm_owner` tag. V4/v5 exports imported
-through the V2 API also use `obaas_helm_v1_content`. These count toward the
-SigNoz dashboard tag limit.
+The importer reserves the `obaas_helm_owner` tag. Older exports that SigNoz
+converts at creation also use `obaas_helm_v1_content`. These tags count toward
+the SigNoz dashboard tag limit.
 
 ## 3. Verify the import
 
