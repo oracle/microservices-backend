@@ -102,6 +102,27 @@ helm upgrade --install my-dashboards helm/app-charts/signoz-dashboards \
 
 After editing your values or bundled JSON files, rerun the command with the same
 release name and supply the complete set of definitions you want to import.
+The importer updates dashboards managed by that release in place, matching
+their exact titles and preserving their SigNoz IDs and URLs.
+
+To adopt a dashboard imported by an older chart or created manually, supply its
+exact title and ID from the SigNoz dashboard URL. Remove this entry after a
+successful adoption.
+
+```yaml
+dashboardAdopt:
+  Production Overview: 01234567-89ab-4cde-8123-456789abcdef
+```
+
+The importer rejects ambiguous matches and dashboards managed by another
+release. When editing or adopting an existing dashboard, use the current export
+format from your target SigNoz instance. If SigNoz converted an older export
+when creating a dashboard, the importer skips repeat imports of that definition
+while it remains unchanged.
+
+The importer reserves the `obaas_helm_owner` tag. Older exports that SigNoz
+converts at creation also use `obaas_helm_v1_content`. These tags count toward
+the SigNoz dashboard tag limit.
 
 ## 3. Verify the import
 

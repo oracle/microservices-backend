@@ -2,6 +2,7 @@
 # Licensed under the Universal Permissive License v1.0 as shown at http://oss.oracle.com/licenses/upl.
 """Install bundled dashboards and alert rules through the SigNoz API."""
 
+import hashlib
 import json
 import os
 import re
@@ -212,7 +213,7 @@ def list_dashboards(url, token):
             raise ValueError("Invalid V1 dashboard list response")
         return "v1", records
 
-    # Fetch all pages before changing the collection, so deletes cannot shift offsets.
+    # Fetch all pages before checking for titles and ownership.
     existing = []
     offset = 0
     while True:
@@ -229,27 +230,107 @@ def list_dashboards(url, token):
     return "v2", existing
 
 
-def reconcile(url, token, dashboards):
+DASHBOARD_OWNER_TAG = "obaas_helm_owner"
+DASHBOARD_LEGACY_CONTENT_TAG = "obaas_helm_v1_content"
+DASHBOARD_IMPORT_TAGS = (DASHBOARD_OWNER_TAG, DASHBOARD_LEGACY_CONTENT_TAG)
+
+
+def dashboard_tag_values(tags, key):
+    if not tags:
+        return []
+    if isinstance(tags[0], dict):
+        return [tag["value"] for tag in tags if tag["key"] == key]
+    prefix = key + ":"
+    return [tag[len(prefix):] for tag in tags if tag.startswith(prefix)]
+
+
+def dashboard_adoptions(dashboards):
+    adoptions = json.loads(os.environ.get("SIGNOZ_DASHBOARD_ADOPT", "{}"))
+    if not isinstance(adoptions, dict):
+        raise ValueError("dashboardAdopt must map dashboard titles to SigNoz IDs")
+    for title, dashboard_id in adoptions.items():
+        if title not in dashboards:
+            raise ValueError(f"dashboardAdopt title is not supplied for import: {title}")
+        if not isinstance(dashboard_id, str):
+            raise ValueError(f"dashboardAdopt requires a SigNoz dashboard UUID: {title}")
+        adoptions[title] = str(UUID(dashboard_id))
+    return adoptions
+
+
+def dashboard_operations(url, token, dashboards, owner, adoptions):
     api_version, existing = list_dashboards(url, token)
     print(f"Using SigNoz dashboards API {api_version}", flush=True)
-    if api_version == "v1" and any("schemaVersion" in dashboard for dashboard in dashboards.values()):
-        raise ValueError("This SigNoz instance requires V1 exports (version v4/v5); V2/v6 files cannot be imported")
 
-    # Match exact titles, including legacy records, as in the OBaaS setup Job.
-    # V1 summaries nest titles in data; V2 summaries use spec.display.name.
-    for dashboard in existing:
-        if api_version == "v1":
-            title = dashboard.get("data", {}).get("title")
-        else:
-            title = dashboard.get("spec", {}).get("display", {}).get("name")
-        if title in dashboards:
-            dashboard_id = quote(dashboard["id"], safe="")
-            print(f"Deleting existing dashboard: {title} ({dashboard_id})", flush=True)
-            request(f"{url}/api/{api_version}/dashboards/{dashboard_id}", method="DELETE", token=token)
+    # SigNoz restricts V2 tag values to 32 characters.
+    owner_tag = hashlib.sha256(owner.encode()).hexdigest()[:32]
+    matches = {}
+    for record in existing:
+        data = record["data"] if api_version == "v1" else record
+        title = (data.get("title") if api_version == "v1"
+                 else data.get("spec", {}).get("display", {}).get("name"))
+        if title not in dashboards:
+            continue
+        if title in matches:
+            raise ValueError(f"Ambiguous existing dashboard: {title}")
+        matches[title] = (record, data.get("tags") or [])
+
+    operations = []
     for title, dashboard in dashboards.items():
-        print(f"Creating dashboard: {title}", flush=True)
-        # Newer SigNoz accepts V1 exports on V2 POST and converts them server-side.
-        request(f"{url}/api/{api_version}/dashboards", method="POST", payload=dashboard, token=token)
+        native_v2 = dashboard.get("schemaVersion") == "v6"
+        if api_version == "v1" and native_v2:
+            raise ValueError("This SigNoz instance requires V1 exports (version v4/v5); V2/v6 files cannot be imported")
+
+        payload = dashboard.copy()
+        tags = payload.get("tags") or []
+        # Exports can include importer tags from another release.
+        if native_v2:
+            tags = [tag for tag in tags if tag["key"] not in DASHBOARD_IMPORT_TAGS]
+        else:
+            tags = [tag for tag in tags if tag.partition(":")[0] not in DASHBOARD_IMPORT_TAGS]
+
+        record, existing_tags = matches.get(title, (None, []))
+        owners = dashboard_tag_values(existing_tags, DASHBOARD_OWNER_TAG)
+        adopt_id = adoptions.get(title)
+        if adopt_id and (record is None or record["id"] != adopt_id):
+            raise ValueError(f"dashboardAdopt ID does not match the existing dashboard titled {title}")
+        if record is not None and owners != [owner_tag] and (owners or not adopt_id):
+            raise ValueError(f"Unmanaged existing dashboard: {title}. Use dashboardAdopt for a dashboard you own.")
+
+        endpoint = f"{url}/api/{api_version}/dashboards"
+        if record is not None:
+            endpoint += "/" + quote(record["id"], safe="")
+
+        if native_v2:
+            # V2 updates reject read-only export fields and require the stored immutable name.
+            fields = ("schemaVersion", "image", "name", "tags", "spec", "generateName")
+            payload = {key: payload[key] for key in fields if key in payload}
+            payload["tags"] = tags + [{"key": DASHBOARD_OWNER_TAG, "value": owner_tag}]
+            if record is not None:
+                payload["name"] = record["name"]
+                payload.pop("generateName", None)
+        else:
+            for field in ("id", "createdAt", "lastUpdatedTime", "createdBy", "lastUpdatedBy"):
+                payload.pop(field, None)
+            payload["tags"] = tags + [f"{DASHBOARD_OWNER_TAG}:{owner_tag}"]
+            if api_version == "v2":
+                # V2 only converts legacy exports on POST. Skip unchanged legacy input on upgrades.
+                content = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+                content_tag = hashlib.sha256(content.encode()).hexdigest()[:32]
+                if record is not None:
+                    previous_content = dashboard_tag_values(existing_tags, DASHBOARD_LEGACY_CONTENT_TAG)
+                    if owners == [owner_tag] and previous_content == [content_tag]:
+                        print(f"Dashboard already imported from unchanged V1 export: {title}", flush=True)
+                        continue
+                    raise ValueError(f"Updating {title} on SigNoz's V2 API requires a V2/v6 export")
+                payload["tags"].append(f"{DASHBOARD_LEGACY_CONTENT_TAG}:{content_tag}")
+        operations.append((title, endpoint, "PUT" if record is not None else "POST", payload))
+    return operations
+
+
+def reconcile_dashboards(token, operations):
+    for title, endpoint, method, payload in operations:
+        print(f"{'Updating' if method == 'PUT' else 'Creating'} dashboard: {title}", flush=True)
+        request(endpoint, method=method, payload=payload, token=token)
     print("SigNoz dashboard setup complete", flush=True)
 
 
@@ -257,16 +338,18 @@ def main():
     # Validate every local file before changing anything in SigNoz.
     dashboards = load_dashboards(Path("/dashboards"))
     owner = os.environ["SIGNOZ_IMPORT_OWNER"]
+    adoptions = dashboard_adoptions(dashboards)
     alerts = load_alerts(Path("/alerts"), owner)
     if not dashboards and not alerts:
         raise ValueError("No dashboard or alert JSON files found")
     url = os.environ["SIGNOZ_URL"].rstrip("/")
     wait_until_ready(url)
     token = login(url, Path("/signoz-authn"))
+    operations = dashboard_operations(url, token, dashboards, owner, adoptions) if dashboards else []
     if alerts:
         reconcile_alerts(url, token, alerts, owner)
     if dashboards:
-        reconcile(url, token, dashboards)
+        reconcile_dashboards(token, operations)
 
 
 if __name__ == "__main__":
