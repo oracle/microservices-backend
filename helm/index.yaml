@@ -2,8 +2,45 @@ apiVersion: v1
 entries:
   obaas:
   - apiVersion: v2
+    appVersion: 2.1.1+patch1
+    created: "2026-12-03T18:18:55.743104573-05:00"
+    dependencies:
+    - condition: gateway-helm.enabled
+      name: gateway-helm
+      repository: file://charts/gateway-helm
+      version: 1.8.2
+    - condition: signoz.enabled
+      name: k8s-infra
+      repository: https://charts.signoz.io
+      version: 0.15.0
+    - condition: signoz.enabled
+      name: signoz
+      repository: https://charts.signoz.io
+      version: 0.134.0
+    - condition: apisix.enabled
+      name: apisix
+      repository: https://apache.github.io/apisix-helm-chart
+      version: 2.16.0
+    - condition: ai-optimizer.enabled
+      name: ai-optimizer
+      repository: https://oracle.github.io/ai-optimizer/helm
+      version: 2.4.1
+    description: A Helm chart for Oracle Backend as a Service
+    digest: cac5dfb76b28941b4fcc64354be4ad2767966a89e028ae66058eb1171c8b65d6
+    home: https://oracle.github.io/microservices-backend
+    kubeVersion: '>= 1.34.0'
+    maintainers:
+    - email: obaas_ww@oracle.com
+      name: Oracle and/or its affiliates
+      url: https://oracle.github.io/microservices-backend
+    name: obaas
+    type: application
+    urls:
+    - obaas-0.1.1+patch1.tgz
+    version: 0.1.1+patch1
+  - apiVersion: v2
     appVersion: 2.1.1
-    created: "2026-08-25T09:31:35.232597796-04:00"
+    created: "2026-12-03T18:18:55.884456755-05:00"
     dependencies:
     - condition: gateway-helm.enabled
       name: gateway-helm
@@ -44,7 +81,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 2.1.0
-    created: "2026-08-25T09:31:35.150189531-04:00"
+    created: "2026-12-03T18:18:55.619155666-05:00"
     dependencies:
     - condition: gateway-helm.enabled
       name: gateway-helm
@@ -85,7 +122,7 @@ entries:
     version: 0.1.0
   - apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-08-25T09:31:35.080937195-04:00"
+    created: "2026-12-03T18:18:55.524861915-05:00"
     dependencies:
     - condition: ingress-nginx.enabled
       name: ingress-nginx
@@ -123,7 +160,7 @@ entries:
   obaas-prereqs:
   - apiVersion: v2
     appVersion: 2.1.1
-    created: "2026-08-25T09:31:35.317359555-04:00"
+    created: "2026-12-03T18:18:56.019475588-05:00"
     dependencies:
     - condition: external-secrets.enabled
       name: external-secrets
@@ -169,7 +206,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 2.1.0
-    created: "2026-08-25T09:31:35.286489058-04:00"
+    created: "2026-12-03T18:18:55.971093814-05:00"
     dependencies:
     - condition: external-secrets.enabled
       name: external-secrets
@@ -215,7 +252,7 @@ entries:
     version: 0.1.0
   - apiVersion: v2
     appVersion: 2.0.0
-    created: "2026-08-25T09:31:35.255745383-04:00"
+    created: "2026-12-03T18:18:55.918537514-05:00"
     dependencies:
     - condition: external-secrets.enabled
       name: external-secrets
@@ -258,7 +295,7 @@ entries:
   obaas-sample-app:
   - apiVersion: v2
     appVersion: 2.1.1
-    created: "2026-08-25T09:31:35.318909734-04:00"
+    created: "2026-12-03T18:18:56.02211709-05:00"
     description: A Helm chart for deploying applications to the Oracle Backend for
       Microservices and AI (OBaaS) Platform
     digest: 81a7e9271be3ba358c6318fdf35baeb4f9db1e80e45d045d66f993fbef5dec28
@@ -274,7 +311,7 @@ entries:
     version: 0.1.1
   - apiVersion: v2
     appVersion: 2.1.0
-    created: "2026-08-25T09:31:35.318403516-04:00"
+    created: "2026-12-03T18:18:56.021366034-05:00"
     description: A Helm chart for deploying applications to the Oracle Backend for
       Microservices and AI (OBaaS) Platform
     digest: 13bdf24097e480cf6a24372f5274e5a877317c18165515aef17975adc1da7985
@@ -290,7 +327,7 @@ entries:
     version: 0.1.0
   - apiVersion: v2
     appVersion: 0.0.1
-    created: "2026-08-25T09:31:35.317901341-04:00"
+    created: "2026-12-03T18:18:56.02054793-05:00"
     description: A Helm chart for deploying applications to the Oracle Backend for
       Microservices and AI (OBaaS) Platform
     digest: 5e054d0265af986d177095005be3f95d1502b0c31f6813f552596898aa1ea8a9
@@ -304,4 +341,4 @@ entries:
     urls:
     - obaas-sample-app-0.0.1.tgz
     version: 0.0.1
-generated: "2026-08-25T09:31:35.031153014-04:00"
+generated: "2026-12-03T18:18:55.445000377-05:00"
