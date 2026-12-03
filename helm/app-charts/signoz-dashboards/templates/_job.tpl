@@ -37,6 +37,8 @@ spec:
               value: {{ $.url | quote }}
             - name: SIGNOZ_IMPORT_OWNER
               value: {{ printf "%s/%s" .Release.Namespace .Release.Name | quote }}
+            - name: SIGNOZ_DASHBOARD_ADOPT
+              value: {{ .Values.dashboardAdopt | toJson | quote }}
           resources:
             {{- toYaml .Values.job.resources | nindent 12 }}
           volumeMounts:

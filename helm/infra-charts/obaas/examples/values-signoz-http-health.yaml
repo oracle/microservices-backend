@@ -1,0 +1,40 @@
+# Copyright (c) 2026, Oracle and/or its affiliates.
+# Licensed under the Universal Permissive License v1.0 as shown at http://oss.oracle.com/licenses/upl.
+#
+# Layer after your normal OBaaS values for a single SigNoz collector replica.
+# Each collector replica runs the same active checks.
+# Replace the URLs with health endpoints reachable from the collector.
+# This example uses a Spring Boot Service named my-service in namespace my-app.
+signoz:
+  otelCollector:
+    config:
+      receivers:
+        httpcheck/application-health:
+          collection_interval: 30s
+          metrics:
+            httpcheck.validation.passed:
+              enabled: true
+            httpcheck.validation.failed:
+              enabled: true
+          targets:
+            - method: GET
+              timeout: 5s
+              endpoints:
+                - http://my-service.my-app.svc:8080/actuator/health
+                - http://my-service.my-app.svc:8080/actuator/health/liveness
+                - http://my-service.my-app.svc:8080/actuator/health/readiness
+              validations:
+                - json_path: status
+                  equals: "UP"
+      processors:
+        resource/application-health:
+          attributes:
+            - key: health.monitor.name
+              value: my-service
+              action: upsert
+      service:
+        pipelines:
+          metrics/application-health:
+            receivers: [httpcheck/application-health]
+            processors: [resource/application-health, batch]
+            exporters: [metadataexporter, signozclickhousemetrics, signozmeter]

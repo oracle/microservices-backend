@@ -33,7 +33,7 @@ dependencies:
     repository: https://charts.signoz.io
     condition: signoz.enabled
   - name: signoz-dashboards
-    version: "0.1.4"
+    version: "0.1.5"
     repository: "file://../../app-charts/signoz-dashboards"
     condition: signoz-dashboards.enabled
   - name: apisix

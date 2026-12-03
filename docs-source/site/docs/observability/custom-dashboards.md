@@ -97,10 +97,18 @@ Open SigNoz and confirm the imported dashboards and alerts appear. See
 settings and test notification routing before enabling alerts.
 
 After changing your definitions, rerun the same Helm command with the complete
-set of desired definitions. Imports replace matching dashboard titles and
-update matching alerts managed by that Helm release. Removing a definition or
-uninstalling the release leaves the imported item in SigNoz. Delete unwanted
-items in SigNoz.
+set of desired definitions. Imports update dashboards and alerts managed by
+that Helm release in place. Dashboard IDs and URLs are preserved.
+
+To adopt an existing dashboard, set `signoz-dashboards.dashboardAdopt` to a map
+from its exact title to the SigNoz ID shown in its dashboard URL. Use
+`dashboardAdopt` with the standalone chart. Remove the entry after a successful
+adoption. On OBaaS 2.1.2, supply a v6 dashboard export when editing or adopting
+an existing dashboard. SigNoz accepts v4/v5 exports when creating a dashboard,
+and the importer skips repeat imports of an unchanged v4/v5 definition.
+
+Removing a definition or uninstalling the release leaves the imported item
+in SigNoz. Delete unwanted items in SigNoz.
 
 If an import fails, check the Helm release and the Job logs. For an import
 through OBaaS:

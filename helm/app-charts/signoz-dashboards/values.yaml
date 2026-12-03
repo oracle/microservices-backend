@@ -5,6 +5,8 @@ includeBundled: true
 # Values can be YAML objects or strings containing JSON objects.
 dashboards: {}
 alerts: {}
+# Optional map from exact dashboard title to the SigNoz UUID to adopt.
+dashboardAdopt: {}
 
 signoz:
   # Install this chart in the same namespace as this OBaaS release.
