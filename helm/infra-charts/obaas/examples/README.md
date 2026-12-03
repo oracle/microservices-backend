@@ -6,7 +6,7 @@ This directory contains example values files demonstrating different configurati
 
 ### 1. Default Configuration (`values-default.yaml`)
 
-Minimal configuration with no overrides. Envoy Gateway is enabled by default, deprecated ingress-nginx is disabled by default, and all enabled subcharts deploy to the release namespace.
+Minimal configuration with no overrides. Envoy Gateway is enabled by default, and all enabled subcharts deploy to the release namespace.
 
 **Use case:** Quick start, development, testing
 
@@ -15,32 +15,11 @@ Minimal configuration with no overrides. Envoy Gateway is enabled by default, de
 helm upgrade --install obaas . -f examples/values-default.yaml -n obaas --create-namespace
 ```
 
-### 2. Namespace and Scope Configuration (`values-namespace-override.yaml`)
+### 2. Multi-Tenant Setup (`values-tenant1.yaml`, `values-tenant2.yaml`)
 
-Shows how to preserve legacy ingress-nginx scope settings for explicit opt-in installs. All obaas components deploy to the release namespace (specified with `-n` flag).
-
-**Use case:** Controlling which namespaces components watch
-
-**Installation:**
-```bash
-# Option 1: Let Helm create the namespace
-helm upgrade --install obaas . -f examples/values-namespace-override.yaml -n obaas-platform --create-namespace
-
-# Option 2: Create the namespace first
-kubectl create namespace obaas-platform
-helm upgrade --install obaas . -f examples/values-namespace-override.yaml -n obaas-platform
-```
-
-### 3. Multi-Tenant Setup (`values-tenant1.yaml`, `values-tenant2.yaml`)
-
-Configure credentials for each tenant and preserve optional unique ingress-nginx settings for clusters that explicitly enable the deprecated Ingress API path.
+Configure credentials for each tenant and install each release in its own namespace.
 
 **Use case:** Multi-tenant deployments, namespace isolation, multiple independent OBaaS instances
-
-**When legacy ingress-nginx is enabled:**
-- Each ingress-nginx controller creates a cluster-scoped `IngressClass` resource
-- Multiple controllers must have unique IngressClass names to avoid conflicts
-- Each controller needs unique election IDs to prevent leader election issues
 
 **Installation:**
 ```bash
@@ -51,13 +30,7 @@ helm upgrade --install obaas-tenant1 . -n tenant1 -f examples/values-tenant1.yam
 helm upgrade --install obaas-tenant2 . -n tenant2 -f examples/values-tenant2.yaml --create-namespace
 ```
 
-**Important:** When explicitly enabling ingress-nginx, always ensure each tenant has:
-- Unique `controller.ingressClass` value
-- Unique `controller.ingressClassResource.name` value
-- Unique `controller.ingressClassResource.controllerValue`
-- Unique `controller.electionID`
-
-### 4. Existing ADB Configuration (`values-existing-adb.yaml`)
+### 3. Existing ADB Configuration (`values-existing-adb.yaml`)
 
 Configure OBaaS to use an existing OCI Autonomous Database (ADB-S) instead of deploying a database container.
 
@@ -85,7 +58,7 @@ helm upgrade --install obaas . \
   --set database.oci.ocid=<ADB_OCID>
 ```
 
-### 5. SIDB-FREE Database (`values-sidb-free.yaml`)
+### 4. SIDB-FREE Database (`values-sidb-free.yaml`)
 
 Example configuration for using Oracle Database Free as a container in the cluster. This is the default database type.
 
@@ -113,7 +86,7 @@ acceptable. OBaaS deletes PVCs during
 Helm uninstall by default (`global.cleanupPVCs: true`). To retain the database
 PVC when the release is removed, set `global.cleanupPVCs: false`.
 
-### 6. SigNoz Existing Secret (`values-signoz-existing-secret.yaml`)
+### 5. SigNoz Existing Secret (`values-signoz-existing-secret.yaml`)
 
 Use a pre-existing Kubernetes secret for SigNoz admin authentication instead of auto-generating one.
 
@@ -131,7 +104,7 @@ kubectl create secret generic my-signoz-secret \
 helm upgrade --install obaas . -f examples/values-signoz-existing-secret.yaml -n obaas
 ```
 
-### 7. Kafka Enabled Configuration (`values-kafka.yaml`)
+### 6. Kafka Enabled Configuration (`values-kafka.yaml`)
 
 Create a Strimzi-managed Kafka cluster in the OBaaS release namespace, with full Kafka
 observability in SigNoz (the "Kafka Server Monitoring Dashboard") included by default.
@@ -154,7 +127,7 @@ helm upgrade --install obaas . \
 With release name `obaas`, Kafka clients can use `obaas-kafka-cluster-kafka-bootstrap:9092`.
 The chart also creates the stable alias `kafka-bootstrap:9092`.
 
-### 8. Coherence Enabled Configuration (`values-coherence.yaml`)
+### 7. Coherence Enabled Configuration (`values-coherence.yaml`)
 
 Create a three-member Coherence cluster managed by the Coherence Operator in the OBaaS release namespace.
 
@@ -185,7 +158,7 @@ kubectl get pods -n obaas
 The example is ephemeral. Add `coherence.coherence.persistence` with a suitable
 StorageClass and volume size when durable Coherence data is required.
 
-### 9. Private Registry Configuration (`values-private-registry.yaml`)
+### 8. Private Registry Configuration (`values-private-registry.yaml`)
 
 Use a private container registry for all images with authentication.
 
@@ -239,16 +212,12 @@ signoz:
 
 All obaas chart components deploy to the release namespace (specified with `-n` flag during install). There is no `global.namespace` override.
 
-**Component Scopes:**
-- **ingress-nginx** - Deprecated and disabled by default; when explicitly enabled, it watches only the release namespace (`scope.enabled: true`)
-
 ## Image Registry Override Details
 
 Each subchart has its own image configuration that must be explicitly set for private registries.
 
 ### Subcharts with Separate Registry Field
 These subcharts have a dedicated registry field (set to your registry URL):
-- **ingress-nginx**: `controller.image.registry` when deprecated ingress-nginx is explicitly enabled
 - **signoz**: `global.imageRegistry`
 - **apisix etcd**: `apisix.etcd.image.registry`
 

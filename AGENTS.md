@@ -233,7 +233,7 @@ Ask and record answers for these decisions:
 - Is cert-manager already installed and healthy?
 - Which database mode will be used: `SIDB-FREE`, `ADB-FREE`, `ADB-S`, or `OTHER`?
 - For external database modes, have Kubernetes secrets been created for privileged and optional application credentials?
-- Which external access path should be installed: Envoy Gateway default, deprecated ingress-nginx opt-in, both, or neither?
+- Which external access path should be used: Envoy Gateway by default, another existing controller, or port forwarding?
 - Will multiple OBaaS tenants share the cluster?
 - Are all images pulled from public registries, or is a private registry required?
 - Should SigNoz be installed?
@@ -253,8 +253,7 @@ Use these scenario labels when asking clarifying questions:
 - Development with in-cluster Autonomous Database Free: no dedicated example values file exists; start from `values-sidb-free.yaml`, change `database.type` to `ADB-FREE`, and override `database.image.repository` and `database.image.tag` if the environment needs a specific ADB Free image or private registry image.
 - OCI production with Autonomous Database: `values-existing-adb.yaml`; set `database.type: ADB-S` for external Autonomous Database deployments, including ADB-S, ADB-D, and Globally Distributed Autonomous Database. The chart does not have separate type values for ADB-D or globally distributed variants.
 - Existing non-Autonomous database: `values-byodb.yaml`; uses `database.type: OTHER`.
-- Multi-tenant cluster: `values-tenant1.yaml` and `values-tenant2.yaml`; use unique namespaces and unique ingress settings.
-- Namespace watch tuning: `values-namespace-override.yaml`.
+- Multi-tenant cluster: `values-tenant1.yaml` and `values-tenant2.yaml`; use a unique release namespace for each tenant.
 - Pre-created SigNoz credentials: `values-signoz-existing-secret.yaml`.
 - Long-term observability retention: `values-signoz-cold-storage.yaml`.
 - Private registry or air-gapped install: `values-private-registry.yaml` for both charts.
@@ -283,7 +282,7 @@ Before installing on AKS, confirm:
 - Whether AKS already provides `metrics-server` as a managed addon. If it does, set `metrics-server.enabled: false` in the `obaas-prereqs` values to avoid a duplicate singleton install.
 - Whether `oracle-database-operator` is needed. Keep it enabled when the deployment needs Autonomous Database operator integration, especially with `database.type: ADB-S`; otherwise review whether cluster policy requires disabling it with `oracle-database-operator.enabled: false`.
 - Whether the cluster uses the assumed Azure Disk CSI storage class. The `obaas` AKS example sets `managed-csi` for SigNoz and ClickHouse storage; replace it if the cluster uses a different StorageClass.
-- How ingress should be exposed. The `obaas` AKS example disables legacy ingress-nginx and leaves the Envoy Gateway path as the default access strategy.
+- How external access should be exposed. The `obaas` AKS example uses the default Envoy Gateway path.
 
 The AKS `obaas` values file also sets observability cloud metadata to Azure through `k8s-infra.global.cloud` and `signoz.global.cloud`.
 
@@ -307,7 +306,6 @@ OBaaS uses two Helm charts.
 `obaas` installs namespace-scoped OBaaS platform components and can be installed once per tenant or application namespace. It includes:
 
 - `gateway-helm` for Envoy Gateway
-- deprecated `ingress-nginx`, disabled by default and available for explicit opt-in
 - Apache APISIX
 - Eureka service discovery
 - Spring Boot Admin server
@@ -459,38 +457,14 @@ Before installing with `database.type: OTHER`, verify the privileged user has th
 
 ### Cluster Access Values
 
-OBaaS 2.1.1 supports both Gateway API through Envoy Gateway and Ingress API through ingress-nginx. Envoy Gateway is enabled by default. ingress-nginx is deprecated and disabled by default; enable it only when an environment still requires the legacy Ingress API path.
-
-Enable Envoy Gateway:
+The OBaaS chart enables Envoy Gateway by default and uses the Kubernetes Gateway API to route external traffic to APISIX.
 
 ```yaml
 gateway-helm:
   enabled: true
 ```
 
-Enable deprecated ingress-nginx only when the legacy Ingress API path is required:
-
-```yaml
-ingress-nginx:
-  enabled: true
-  controller:
-    scope:
-      enabled: true
-```
-
-Valid choices:
-
-- Use the default Envoy Gateway path for Gateway API-first clusters.
-- Explicitly enable ingress-nginx only for legacy Ingress API-based environments.
-- Enable both during migration or where both access patterns are required.
-- Disable both if the cluster already provides another supported external access mechanism.
-
-For multi-tenant ingress-nginx opt-in installs, each tenant must use unique values for:
-
-- `ingress-nginx.controller.ingressClass`
-- `ingress-nginx.controller.ingressClassResource.name`
-- `ingress-nginx.controller.ingressClassResource.controllerValue`
-- `ingress-nginx.controller.electionID`
+Set `gateway-helm.enabled: false` when the environment provides another access path, such as OCI Native Ingress, or when using port forwarding for evaluation.
 
 ### Optional Component Values
 
@@ -625,7 +599,6 @@ kubectl -n <namespace> create secret docker-registry myregistry-secret \
 
 Subcharts do not all use the same image value shape. In private registry installs, review and override:
 
-- `ingress-nginx.controller.image.registry` when deprecated ingress-nginx is explicitly enabled
 - `signoz.global.imageRegistry`
 - `apisix.etcd.image.registry`
 - full `image.repository` paths for OBaaS components such as Eureka, admin-server, config-server, OTMM, database, Oracle Database Exporter, and APISIX
@@ -971,10 +944,8 @@ Expected:
 - Pods reach `Running` or `Completed` as appropriate.
 - Init jobs complete successfully.
 - Services have ClusterIP or LoadBalancer addresses as appropriate.
-- Ingress or Gateway resources exist when enabled.
+- The resources for the selected external access path exist.
 - Required secrets exist.
-
-If a namespace does not have Gateway API resources because Envoy Gateway is disabled, that is acceptable. If a namespace does not have Ingress resources because ingress-nginx is disabled, that is acceptable.
 
 ### Wait And Describe Checks
 
@@ -1185,22 +1156,16 @@ Expected:
 - Gateway API resources are accepted and programmed.
 - No repeated listener, route, or certificate errors appear in logs.
 
-### Ingress Verification
+### External Ingress Verification
 
-If `ingress-nginx.enabled` is true:
+For access through a separately managed Ingress controller, verify the controller through its owner and check the routes:
 
 ```bash
-kubectl get pods -n <application-namespace> | grep ingress
-kubectl get svc -n <application-namespace> | grep ingress
 kubectl get ingressclass
 kubectl get ingress -n <application-namespace>
 ```
 
-Expected:
-
-- ingress-nginx controller is running.
-- Multi-tenant installs have unique IngressClass and election IDs.
-- LoadBalancer service receives an external address when applicable.
+Confirm the intended IngressClass, the load balancer address when applicable, and that requests reach APISIX.
 
 ### Platform Component Logs
 
@@ -1242,7 +1207,7 @@ Consider installation successful when:
 - APISIX admin API responds when enabled.
 - Eureka UI works when enabled.
 - Spring Boot Admin UI works when enabled.
-- Envoy Gateway or ingress-nginx reports healthy resources when enabled.
+- The resources for the selected external access path are healthy.
 - No relevant namespace events show active image pull, scheduling, storage, webhook, or authentication failures.
 
 ## Troubleshooting Pointers

@@ -44,23 +44,16 @@ If you plan to use an in-cluster database deployment, plan a PersistentVolumeCla
 
 ## Choose cluster access option
 
-Kubernetes has deprecated the Ingress API and is moving to the Gateway API as its replacement.  At this time, both are supported, but it is important to consider your migration strategy.
-
-OBaaS 2.1.0 includes Envoy Gateway (which works with the Gateway API) and deprecated NGINX Ingress Controller (which works with the Ingress API). Envoy Gateway is enabled by default. NGINX Ingress Controller is disabled by default and should be enabled only when you still require the legacy Ingress API path. You can choose which is installed by setting the appropriate `enabled` field to `true` or `false`. Note that there are additional configuration options for each.
+The OBaaS chart enables Envoy Gateway by default and uses the Kubernetes Gateway API to route external traffic to Apache APISIX.
 
 ```yaml
 gateway-helm:
   enabled: true
-
-  ...
-
-ingress-nginx:
-  enabled: false
 ```
 
-You may also choose to explicitly install both during migration, or neither, for example, if your Kubernetes cluster already has another method for external cluster access provided.
+Set `gateway-helm.enabled: false` when using another cluster access path, such as OCI Native Ingress, or when using port forwarding for evaluation.
 
-Additional resources are likely to be available from your Kubernetes provider.  For example, see [this guide](https://gateway-api.sigs.k8s.io/guides/getting-started/migrating-from-ingress-nginx/) on the Kubernetes SIG website.
+If your existing release relies on the bundled ingress-nginx controller, migrate and verify external access before upgrading to this chart. Remove the `ingress-nginx` settings from your release values when preparing the upgrade.
 
 ## Choose components
 
