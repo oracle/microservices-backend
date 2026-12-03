@@ -27,9 +27,6 @@ API Gateway & Ingress:
 {{- if (index .Values "apisix").enabled }}
   ✓ APISIX (API Gateway)
 {{- end }}
-{{- if (index .Values "ingress-nginx").enabled }}
-  ✓ Ingress NGINX (Ingress Controller)
-{{- end }}
 
 Data & State:
 {{- if .Values.database }}

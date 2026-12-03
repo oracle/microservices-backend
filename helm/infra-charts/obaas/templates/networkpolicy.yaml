@@ -85,27 +85,6 @@ spec:
     - {}
 {{- end }}
 {{- if .Values.networkPolicy.allowPublicIngress }}
-{{- if (index .Values "ingress-nginx").enabled }}
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: {{ include "obaas.fullname" . }}-allow-ingress-nginx
-  namespace: {{ .Release.Namespace }}
-  labels:
-    app.kubernetes.io/component: network-policy
-    {{- include "obaas.labels" . | nindent 4 }}
-spec:
-  podSelector:
-    matchLabels:
-      app.kubernetes.io/name: ingress-nginx
-      app.kubernetes.io/instance: {{ .Release.Name }}
-      app.kubernetes.io/component: controller
-  policyTypes:
-    - Ingress
-  ingress:
-    - {}
-{{- end }}
 {{- if (index .Values "gateway-helm").enabled }}
 ---
 apiVersion: networking.k8s.io/v1

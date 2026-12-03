@@ -316,41 +316,6 @@ gateway-helm:
         pullSecrets: *imagePullSecrets
 
 # =============================================================================
-# Subcharts - Ingress NGINX
-# =============================================================================
-# Default registry: registry.k8s.io
-
-ingress-nginx:
-  enabled: false
-  # ingress-nginx requires [{name: ...}] format (upstream chart, cannot use string anchor)
-  imagePullSecrets:
-    - name: *secretName
-  controller:
-    metrics:
-      enabled: true
-    podAnnotations:
-      "signoz.io/scrape": "true"
-      "signoz.io/port": "10254"
-      "signoz.io/path": "/metrics"
-    # Scope to release namespace only (default is false - watches all namespaces)
-    scope:
-      enabled: true
-    # Uncomment to override the default image registry
-    image:
-      registry: myregistry.example.com  # Default: registry.k8s.io
-      image: ingress-nginx/controller
-      tag: "v1.15.1"
-      digest: "sha256:594ceea76b01c592858f803f9ff4d2cb40542cae2060410b2c95f75907d659e1"
-    admissionWebhooks:
-      patch:
-        image:
-          registry: myregistry.example.com
-          image: ingress-nginx/kube-webhook-certgen
-          tag: "v1.6.9"
-          digest: "sha256:01038e7de14b78d702d2849c3aad72fd25903c4765af63cf16aa3398f5d5f2dd"
-
-
-# =============================================================================
 # Subcharts - APISIX
 # =============================================================================
 # Default registry: docker.io
@@ -774,8 +739,6 @@ kafka:
 # oracle-database-exporter (busybox) | docker.io                     | oracle-database-exporter.busybox.repository
 # database                           | (varies by type)              | database.image.repository
 # sqlcl                              | container-registry.oracle.com | database.sqlcl.image.repository
-# ingress-nginx controller           | registry.k8s.io               | ingress-nginx.controller.image.registry
-# ingress-nginx webhook              | registry.k8s.io               | ingress-nginx...admissionWebhooks...
 # apisix                             | docker.io                     | apisix.image.repository
 # apisix initContainer               | docker.io                     | apisix.initContainer.image
 # apisix etcd                        | docker.io                     | apisix.etcd.image.registry

@@ -72,7 +72,6 @@ There are several dashboards that are pre-installed in SigNoz, for example:
 - [Host Metrics (k8s)](#host-metrics-k8s)
 - [HTTP API Monitoring](#http-api-monitoring)
 - [JVM Metrics](#jvm-metrics)
-- [NGINX (OTEL)](#nginx-otel)
 - [MicroTx](#microtx)
 
 ## Spring Boot Observability
@@ -252,12 +251,6 @@ This dashboard is built on top of available [HTTP attributes from opentelemetry]
 JVM Runtime metrics for all services deployed in the cluster in terms of CPU/Memory usage, Garbage collection events, threads and class loading/unloading.
 
 ![JVM Metrics Dashboard](images/jvm-metrics-dashboard.png)
-
-## NGINX (OTEL)
-
-Details about connections/requests being handled by the [NGINX Ingress controller](https://github.com/kubernetes/ingress-nginx). This dashboard is relevant only when deprecated ingress-nginx is explicitly enabled.
-
-![Nginx Dashboard](images/nginx-dashboard.png)
 
 ## MicroTx
 
