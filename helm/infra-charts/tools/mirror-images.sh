@@ -42,6 +42,12 @@ get_app_version() {
 APP_VERSION=$(get_app_version)
 IMAGE_LISTS_DIR="${SCRIPT_DIR}/image_lists"
 IMAGES_FILE="${IMAGE_LISTS_DIR}/k8s_images_${APP_VERSION}.txt"
+if [[ ! -f "$IMAGES_FILE" && "$APP_VERSION" == *+* ]]; then
+    BASE_IMAGES_FILE="${IMAGE_LISTS_DIR}/k8s_images_${APP_VERSION%%+*}.txt"
+    if [[ -f "$BASE_IMAGES_FILE" ]]; then
+        IMAGES_FILE="$BASE_IMAGES_FILE"
+    fi
+fi
 
 # Default values
 DRY_RUN=false
@@ -81,7 +87,8 @@ Arguments:
 Options:
     -h, --help             Show this help message
     -n, --dry-run          Show what would be done without actually mirroring
-    -f, --file FILE        Path to images file (default: ./image_lists/k8s_images_<appVersion>.txt)
+    -f, --file FILE        Override the image list selected from the chart appVersion
+                          (tries without +build metadata if the exact list is missing)
     -p, --platform PLATFORM  Target platform for images (default: linux/amd64)
     --export-only          Pull, tag, and save images to --archive-dir without pushing
     --import-only          Load images from --archive-dir and push them without pulling

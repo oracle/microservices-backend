@@ -185,27 +185,6 @@ gateway-helm:
     replicas: 1
 
 
-ingress-nginx:
-  enabled: false
-  # ingress-nginx (deprecated) requires object format [{name: "x"}]; configure independently:
-  # imagePullSecrets:
-  #   - name: myregistry-secret
-  imagePullSecrets: []
-  controller:
-    metrics:
-      enabled: true
-    podAnnotations:
-      "signoz.io/scrape": "true"
-      "signoz.io/port": "10254"
-      "signoz.io/path": "/metrics"
-    # Scope to release namespace only (default is false - watches all namespaces)
-    scope:
-      enabled: true
-    # Uncomment to override the default image registry
-    # image:
-    #   registry: "myregistry.example.com"  # Default: registry.k8s.io
-    #   image: ingress-nginx/controller
-
 apisix:
   enabled: true
   global:
