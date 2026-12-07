@@ -618,13 +618,10 @@ reconciliation behavior and verification commands.
 #### Upgrade SigNoZ during an existing-release upgrade
 
 Follow the [OBaaS upgrade guide](../../upgrade/index.mdx) for prerequisite and
-Envoy Gateway CRD updates and the two-step ClickHouse/SigNoZ upgrade. Older
-ClickHouse versions must be upgraded before the new pre-upgrade migration runs.
+Envoy Gateway CRD updates. Before upgrading an existing release with SigNoz,
+see the [SigNoz upgrade guide](../../observability/upgrade/index.md) for
+destructive replacement and the upstream steps for preserving data.
 
-The two-step procedure without protected recovery is for installations where
-observability data loss is acceptable. For backup and preservation, follow
-[SigNoZ's ClickHouse upgrade and backup guidance](https://signoz.io/docs/operate/migration/upgrade-0-131/).
-Do not set `signozUpgrade.mode=destructive-replace` for the in-place upgrade.
 
 #### SigNoz Cold Storage (`values-signoz-cold-storage.yaml`)
 

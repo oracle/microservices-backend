@@ -9,12 +9,6 @@ Upgrade OBaaS 2.0.0 or later to {OBAAS_VERSION} in this order:
 prepare values → update prerequisite CRDs → upgrade prerequisites → update
 Envoy CRDs → upgrade the application.
 
-:::warning[Existing SigNoz installations]
-The bundled SigNoz v0.153.0 chart is for fresh installations. If your current
-release has SigNoz enabled, stop before following this procedure. See
-[SigNoz migration status](../observability/upgrade/index.md).
-:::
-
 ## 1. Prepare charts and values
 
 Run the commands from the repository root with chart dependencies prepared.
@@ -63,35 +57,28 @@ kubectl wait --for=condition=Established --timeout=5m \
 
 ### Oracle Database Operator
 
-:::warning[Older release-managed CRDs]
-Inspect `helm get manifest <prereqs-release> -n <platform-system-namespace>`.
-If it contains Oracle CRDs, back up their definitions and resources, then use a
-transition chart to add `helm.sh/resource-policy: keep` to the old CRD templates.
-Verify retention in the saved release manifest before upgrading. Annotating only
-the live CRDs is insufficient. Follow `CRD-MIGRATION.md` in the operator archive
-below. Recreating a deleted CRD does not restore its custom resources.
-:::
-
-Extract the target CRDs and replace the bundled namespace with the namespace
-hosting the operator and its certificate:
+Set `OBAAS_OPERATOR_NAMESPACE` to the namespace that hosts the operator webhook
+and its certificate, such as `obaas-system`. Run this before upgrading the
+prerequisites chart.
 
 ```bash
+export OBAAS_OPERATOR_NAMESPACE='<platform-system-namespace>'
 OBAAS_CRD_WORKDIR=$(mktemp -d)
+
 tar -xzf helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz \
   -C "$OBAAS_CRD_WORKDIR" \
-  oracle-database-operator/crds oracle-database-operator/CRD-MIGRATION.md
-
-# Replace the bundled namespace with the actual operator namespace.
-for crd_file in "$OBAAS_CRD_WORKDIR"/oracle-database-operator/crds/*.yaml; do
-  sed 's/oracle-database-operator-system/<platform-system-namespace>/g' \
-    "$crd_file" > "$crd_file.tmp"
-  mv "$crd_file.tmp" "$crd_file"
-done
-
+  oracle-database-operator/crds oracle-database-operator/CRD-MIGRATION.md &&
+sed "s/oracle-database-operator-system/$OBAAS_OPERATOR_NAMESPACE/g" \
+  "$OBAAS_CRD_WORKDIR"/oracle-database-operator/crds/*.yaml \
+  > "$OBAAS_CRD_WORKDIR/crds.yaml" &&
+kubectl annotate --local --overwrite \
+  -f "$OBAAS_CRD_WORKDIR/crds.yaml" \
+  helm.sh/resource-policy=keep -o yaml \
+  > "$OBAAS_CRD_WORKDIR/crds-keep.yaml" &&
 kubectl apply --server-side --field-manager=helm \
-  -f "$OBAAS_CRD_WORKDIR/oracle-database-operator/crds"
+  -f "$OBAAS_CRD_WORKDIR/crds-keep.yaml" &&
 kubectl wait --for=condition=Established --timeout=5m \
-  -f "$OBAAS_CRD_WORKDIR/oracle-database-operator/crds"
+  -f "$OBAAS_CRD_WORKDIR/crds-keep.yaml"
 ```
 
 ## 3. Upgrade prerequisites
@@ -122,6 +109,9 @@ If the provider or another installation owns these CRDs, coordinate the update
 with that owner and keep `gateway-helm.crds.enabled=false`.
 
 ## 5. Upgrade the application
+
+For a release that already runs SigNoz, follow the
+[SigNoz upgrade guide](../observability/upgrade/index.md).
 
 For an existing OBaaS release with SigNoz disabled, use:
 
