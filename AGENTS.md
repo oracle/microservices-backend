@@ -523,7 +523,7 @@ The chart defaults enable both `otmm.coordinator.enabled` and `otmm.workflowServ
 
 ### SigNoz Upgrades
 
-The bundled SigNoz v0.153.0 chart is for fresh installations. In-place migration for existing installations is deferred. See the [SigNoz upgrade documentation](docs-source/site/docs/observability/upgrade/index.md) before changing an existing release.
+See the [SigNoz upgrade documentation](docs-source/site/docs/observability/upgrade/index.md) for upgrading SigNoz.
 
 ### AI Optimizer And Kafka
 
