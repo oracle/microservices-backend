@@ -47,10 +47,8 @@ otelCollectorEndpoint: "obaas-signoz-otel-collector:4318"
 # -----------------------
 # -- SigNoz Two-Stage Upgrade Workflow
 #
-# These values establish the contract for upgrading an existing SigNoz installation
-# to chart/application version 0.142.1. The default "standard" stage performs the
-# normal in-place upgrade. The stage1 and stage2 profiles remain available for the
-# optional staged workflow.
+# These legacy values describe the SigNoz 0.142.1 upgrade workflow.
+# The bundled SigNoz 1.x chart is configured for fresh installs.
 signozUpgrade:
   # Supported values: standard, stage1, stage2
   stage: standard
@@ -806,7 +804,7 @@ signoz-dashboards:
 
 signoz:
   enabled: true
-  # Disable only during the first ClickHouse upgrade pass; re-enable for SigNoz.
+  # Reconcile the bundled OBaaS dashboards after installation.
   setup:
     enabled: true
     # Oracle Linux 9 includes Python 3; no runtime package installation is needed.
@@ -871,26 +869,15 @@ signoz:
           secretKeyRef:
             name: signoz-authn
             key: password
-    image:
-      registry: docker.io
-      repository: signoz/signoz
-    initContainers:
-      init:
-        image:
-          registry: docker.io
-          repository: busybox
-          tag: "1.37"
   telemetryStoreMigrator:
     enabled: true
   otelCollector:
-    image:
-      registry: docker.io
-      repository: signoz/signoz-otel-collector
     # The collector metrics endpoint listens on localhost, while pod discovery
     # targets the pod IP. The Prometheus receiver discovers only annotations
     # whose scrape value is `true`, so disable its self-scrape explicitly.
-    podAnnotations:
-      signoz.io/scrape: "false"
+    pod:
+      annotations:
+        signoz.io/scrape: "false"
     # ClusterRole rules for Kubernetes service discovery (prometheus receiver)
     clusterRole:
       rules:
@@ -991,21 +978,13 @@ signoz:
               - otlp
               - prometheus
   clickhouse:
-    zookeeper:
-      image:
-        registry: docker.io
-        repository: signoz/zookeeper
-        tag: 3.8.4
     image:
-      registry: docker.io
-      repository: clickhouse/clickhouse-server
-    imagePullSecrets: *imagePullSecrets
-    initContainers:
-      udf:
-        image:
-          registry: container-registry.oracle.com
-          repository: obaas/dashboards
-          tag: "2.1.0"
+      repository: docker.io/clickhouse/clickhouse-server
+    udf:
+      enabled: false
+    extraInitContainers:
+      - name: histogram-quantile
+        image: container-registry.oracle.com/obaas/dashboards:2.1.0
         command:
           - sh
           - -c
@@ -1019,14 +998,26 @@ signoz:
             cp "$src" "$dst"
             chmod +x "$dst"
             echo "histogram-quantile installed successfully"
-    clickhouseOperator:
+        volumeMounts:
+          - name: shared-binary-volume
+            mountPath: /var/lib/clickhouse/user_scripts
+  keeper:
+    image:
+      repository: docker.io/clickhouse/clickhouse-keeper
+  zookeeper:
+    # Used when a sizing profile selects ZooKeeper instead of Keeper.
+    image:
+      tag: 3.8.4
+  altinity-clickhouse-operator:
+    operator:
       image:
         registry: docker.io
-        repository: altinity/clickhouse-operator
-      metricsExporter:
-        image:
-          registry: docker.io
-          repository: altinity/metrics-exporter
+    metrics:
+      image:
+        registry: docker.io
+    crdHook:
+      # OBaaS prereqs owns the cluster-wide ClickHouse CRDs.
+      enabled: false
 
 k8s-infra:
   global:

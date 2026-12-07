@@ -22,7 +22,7 @@ signoz:
     podSecurityContext:
       fsGroup: 10001
       fsGroupChangePolicy: OnRootMismatch
-    securityContext:
+    containerSecurityContext:
       runAsUser: 10001
       runAsGroup: 10001
       runAsNonRoot: true

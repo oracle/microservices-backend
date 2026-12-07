@@ -523,7 +523,7 @@ The chart defaults enable both `otmm.coordinator.enabled` and `otmm.workflowServ
 
 ### SigNoz Upgrades
 
-For an existing installation, follow the [SigNoz in-place upgrade procedure](docs-source/site/docs/observability/upgrade/index.md) with the complete values for the installed release. The chart defaults to `signozUpgrade.stage: standard`, which performs the normal in-place upgrade to SigNoz chart/application version 0.142.1 and retains existing data. Do not set `signozUpgrade.mode=destructive-replace` for this patch upgrade. Optional `stage1` and `stage2` profiles are available under `helm/infra-charts/obaas/examples/`; use them only for an existing installation when the operator selects the [protected recovery workflow](docs-source/site/docs/observability/upgrade/index.md) and its backup and validation requirements have been reviewed. Layer the selected profile after the normal values and retain the same release name and namespace for both stages.
+See the [SigNoz upgrade documentation](docs-source/site/docs/observability/upgrade/index.md) for upgrading SigNoz.
 
 ### AI Optimizer And Kafka
 

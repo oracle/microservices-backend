@@ -60,6 +60,19 @@ def test_default_chart_renders_core_resources():
     assert "contract-signoz-custom-import" not in _resource_names(result.stdout, "Job")
 
 
+def test_fresh_signoz_uses_published_app_and_collector_with_keeper():
+    result = _render()
+    assert result.returncode == 0, result.stderr
+    resources = {(item["kind"], item["metadata"]["name"]): item for item in _docs(result.stdout)}
+    signoz = resources["StatefulSet", "contract-signoz"]["spec"]["template"]["spec"]
+    assert signoz["containers"][0]["image"] == "docker.io/signoz/signoz:v0.153.0"
+    collector = resources["Deployment", "contract-signoz-otel-collector"]["spec"]["template"]["spec"]
+    assert collector["containers"][0]["image"] == "docker.io/signoz/signoz-otel-collector:v0.166.0"
+    assert ("ClickHouseKeeperInstallation", "contract-keeper") in resources
+    assert ("StatefulSet", "contract-zookeeper") not in resources
+    assert ("Job", "contract-clickhouse-operator-crd-install") not in resources
+
+
 def test_custom_signoz_import_uses_parent_settings_after_setup():
     result = _render(
         "signoz-dashboards.enabled=true",

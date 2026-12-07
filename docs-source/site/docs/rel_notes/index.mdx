@@ -42,11 +42,9 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
   </tbody>
 </table>
 
-> **SigNoz patch upgrade**
+> **SigNoz for fresh installations**
 >
-> OBaaS 2.1.2 is an optional patch release. Upgrading an existing OBaaS installation upgrades SigNoz in place and preserves existing telemetry, dashboards, users, alerts, ClickHouse data, and ZooKeeper data.
->
-> Use the standard Helm upgrade command with the complete values file for the installed release.
+> The OBaaS chart bundles SigNoz v0.153.0 with ClickHouse Keeper as the default coordination store. The in-place migration for existing SigNoz installations is deferred.
 
 ### Additions in this Release
 
@@ -58,7 +56,7 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 * Kafka cluster resources can be enabled in the OBaaS application chart and are reconciled by Strimzi from the prerequisite chart.
 * AI Optimizer is available as an optional component through the `ai-optimizer` subchart.
 * APISIX custom plugins can be supplied through `extraConfigMaps` and `apisix.apisix.customPlugins`.
-* SigNoz is upgraded to chart/application version 0.142.1 in place.
+* Fresh installs use SigNoz v0.153.0 from Helm chart 1.0.1.
 
 ### Deprecations in this Release 
 
@@ -122,12 +120,12 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr>
       <th scope="row">ClickHouse Metrics Exporter</th>
       <td><code>docker.io/altinity/metrics-exporter</code></td>
-      <td>0.21.2</td>
+      <td>0.27.4</td>
     </tr>
     <tr>
       <th scope="row">ClickHouse Operator</th>
       <td><code>docker.io/altinity/clickhouse-operator</code></td>
-      <td>0.21.2</td>
+      <td>0.27.4</td>
     </tr>
     <tr>
       <th scope="row">ClickHouse Server</th>
@@ -257,12 +255,12 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr>
       <th scope="row">Signoz</th>
       <td><code>docker.io/signoz/signoz</code></td>
-      <td>v0.142.1</td>
+      <td>v0.153.0</td>
     </tr>
     <tr>
       <th scope="row">Signoz OpenTelemetry Collector</th>
       <td><code>docker.io/signoz/signoz-otel-collector</code></td>
-      <td>v0.144.10</td>
+      <td>v0.166.0</td>
     </tr>
     <tr>
       <th scope="row">SQLcl</th>
@@ -273,6 +271,11 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
       <th scope="row">Strimzi Operator</th>
       <td><code>quay.io/strimzi/operator</code></td>
       <td>1.1.0</td>
+    </tr>
+    <tr>
+      <th scope="row">ClickHouse Keeper</th>
+      <td><code>docker.io/clickhouse/clickhouse-keeper</code></td>
+      <td>25.12.5</td>
     </tr>
     <tr>
       <th scope="row">Zookeeper</th>

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 from unittest.mock import Mock, patch
+from urllib.error import HTTPError
 
 import pytest
 
@@ -28,6 +29,34 @@ def v2_record(tags):
         "spec": {"display": {"name": TITLE}},
         "tags": tags,
     }
+
+
+def test_v3_rule_pages_are_read_before_reconciling(importer):
+    existing = {"id": DASHBOARD_ID, "alert": "Owned", "labels": {"obaas_helm_owner": OWNER}}
+    request = Mock(side_effect=[
+        {"data": {"rules": [{"alert": "Other"}], "total": 2}},
+        {"data": {"rules": [existing], "total": 2}},
+        None,
+    ])
+    rule = {"alert": "Owned"}
+    with patch.dict(importer, request=request):
+        importer["reconcile_alerts"](URL, "token", {"Owned": rule}, OWNER)
+    assert [call.args[0] for call in request.call_args_list] == [
+        f"{URL}/api/v3/rules?limit=200&offset=0",
+        f"{URL}/api/v3/rules?limit=200&offset=1",
+        f"{URL}/api/v2/rules/{DASHBOARD_ID}",
+    ]
+    assert request.call_args.kwargs == {"method": "PUT", "token": "token", "payload": rule}
+
+
+def test_alert_listing_falls_back_for_older_signoz(importer):
+    request = Mock(side_effect=[
+        HTTPError(f"{URL}/api/v3/rules", 404, "Not Found", None, None),
+        {"data": []},
+    ])
+    with patch.dict(importer, request=request):
+        assert importer["list_alerts"](URL, "token") == []
+    assert request.call_args.args == (f"{URL}/api/v2/rules",)
 
 
 def test_v2_create_then_put_keeps_id_and_internal_name(importer):
