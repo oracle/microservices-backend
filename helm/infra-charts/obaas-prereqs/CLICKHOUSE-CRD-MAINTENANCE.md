@@ -12,8 +12,8 @@ The ClickHouse Operator CRDs are installed as part of `obaas-prereqs` chart but 
 
 ## Current CRD Version
 
-**Operator Version:** 0.25.5
-**Last Updated:** 2025-11-10
+**Operator Version:** 0.27.4
+**Last Updated:** 2026-12-04
 
 The following CRD files are maintained in `templates/`:
 - `CustomResourceDefinition-clickhouseinstallations.clickhouse.altinity.com.yaml`
@@ -31,7 +31,7 @@ Look at the SigNoz chart dependency or the version you want to target:
 
 ```bash
 # Check SigNoz's embedded operator version
-helm show values signoz/signoz | grep "clickhouseOperator:" -A 5
+helm show chart ./helm/infra-charts/obaas/charts/signoz-1.0.1.tgz
 
 # Or check latest available versions
 helm repo add altinity https://helm.altinity.com
@@ -43,7 +43,7 @@ helm search repo altinity/altinity-clickhouse-operator --versions
 
 ```bash
 # Set the version you want to extract
-OPERATOR_VERSION="0.25.5"
+OPERATOR_VERSION="0.27.4"
 
 # Download the chart
 cd /tmp

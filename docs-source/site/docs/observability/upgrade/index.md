@@ -1,18 +1,13 @@
 ---
-title: Upgrade SigNoZ in place
+title: SigNoz upgrade
 sidebar_position: 9
 ---
 
-# Upgrade SigNoZ in place
+# SigNoz upgrade
 
-OBaaS 2.1.2 requires ClickHouse `25.12.5` before its new telemetry-store
-migrations run. The migrator is a Helm `pre-upgrade` hook, so a single application
-upgrade from an older ClickHouse version can fail before the database is updated.
-
-Follow the [two-step ClickHouse and SigNoZ upgrade procedure](../../upgrade/index.mdx#upgrade-signoz-and-clickhouse-in-two-steps)
-after applying the required operator and Gateway API CRD updates. That procedure
-is for installations where data loss is acceptable and does not create backups.
-
-If existing data must be preserved, follow [SigNoZ's ClickHouse upgrade and backup guidance](https://signoz.io/docs/operate/migration/upgrade-0-131/)
-and validate your recovery point before upgrading. Do not select
-`signozUpgrade.mode=destructive-replace` for this in-place upgrade.
+The bundled SigNoz v0.153.0 chart is for fresh OBaaS installations. The in-place
+migration for existing SigNoz installations is deferred. Keep the current OBaaS
+chart for a release that already runs SigNoz until an OBaaS migration procedure
+is available. The [upstream upgrade guide](https://signoz.io/docs/operate/migration/upgrade-0-152/)
+describes the ClickHouse coordination, operator, and values changes in SigNoz
+Helm chart 1.x.

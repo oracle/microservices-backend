@@ -86,8 +86,8 @@ Consider client-side gRPC balancing or a gRPC-aware proxy only after testing the
 client, discovery, connection churn and failure behavior. See
 [OpenTelemetry scaling guidance](https://opentelemetry.io/docs/collector/scaling/).
 
-The pinned SigNoz collector v0.144.10
-[span-metrics implementation](https://github.com/SigNoz/signoz-otel-collector/blob/v0.144.10/processor/signozspanmetricsprocessor/processor.go)
+The pinned SigNoz collector v0.166.0
+[span-metrics implementation](https://github.com/SigNoz/signoz-otel-collector/blob/v0.166.0/processor/signozspanmetricsprocessor/processor.go)
 aggregates individual spans in local maps, resets aggregates for delta export,
 and adds `signoz.collector.id` to dimensions. The bundled configuration selects
 `AGGREGATION_TEMPORALITY_DELTA` and retains that collector dimension. This source
@@ -254,9 +254,9 @@ signoz:
     persistence:
       storageClass: <clickhouse-storage-class>
       size: <measured-capacity-per-instance>
-    zookeeper:
-      persistence:
-        storageClass: <zookeeper-storage-class>
+  zookeeper:
+    persistence:
+      storageClass: <zookeeper-storage-class>
   signoz:
     persistence:
       storageClass: <metadata-storage-class>

@@ -181,10 +181,33 @@ def load_alerts(directory, owner):
     return alerts
 
 
+def list_alerts(url, token):
+    endpoint = f"{url}/api/v3/rules?limit=200"
+    try:
+        page = request(f"{endpoint}&offset=0", token=token)["data"]
+    except (DashboardAPIUnavailable, HTTPError) as error:
+        if isinstance(error, HTTPError) and error.code not in (404, 405, 501):
+            raise
+        records = request(f"{url}/api/v2/rules", token=token)["data"]
+        if not isinstance(records, list):
+            raise ValueError("Invalid V2 alert rule list response")
+        return records
+
+    existing = []
+    while True:
+        records = page["rules"]
+        if not isinstance(records, list) or type(page["total"]) is not int or page["total"] < 0:
+            raise ValueError("Invalid V3 alert rule list response")
+        existing.extend(records)
+        if len(existing) >= page["total"]:
+            return existing
+        if not records:
+            raise ValueError("Alert rule listing ended before its reported total")
+        page = request(f"{endpoint}&offset={len(existing)}", token=token)["data"]
+
+
 def reconcile_alerts(url, token, alerts, owner):
-    existing = request(f"{url}/api/v2/rules", token=token)["data"]
-    if not isinstance(existing, list):
-        raise ValueError("Invalid alert rule list response; expected SigNoz v0.142.1 API")
+    existing = list_alerts(url, token)
     matches = {}
     # Check every match before changing any rule. Never adopt an unrelated rule.
     for rule in existing:

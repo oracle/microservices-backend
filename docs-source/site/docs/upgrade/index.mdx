@@ -9,12 +9,10 @@ Upgrade OBaaS 2.0.0 or later to {OBAAS_VERSION} in this order:
 prepare values → update prerequisite CRDs → upgrade prerequisites → update
 Envoy CRDs → upgrade the application.
 
-:::warning[Observability data]
-The two-step procedure below is for installations where data loss is acceptable.
-It does not create backups or intentionally erase data. For backup and preservation,
-follow [SigNoZ's ClickHouse upgrade guidance](https://signoz.io/docs/operate/migration/upgrade-0-131/)
-and validate your recovery point first. Do not use `destructive-replace` for this
-in-place upgrade or downgrade ClickHouse against upgraded data volumes.
+:::warning[Existing SigNoz installations]
+The bundled SigNoz v0.153.0 chart is for fresh installations. If your current
+release has SigNoz enabled, stop before following this procedure. See
+[SigNoz migration status](../observability/upgrade/index.md).
 :::
 
 ## 1. Prepare charts and values
@@ -125,66 +123,7 @@ with that owner and keep `gateway-helm.crds.enabled=false`.
 
 ## 5. Upgrade the application
 
-### Upgrade SigNoZ and ClickHouse in two steps
-
-Skip the first pass if ClickHouse already runs `25.12.5`. If SigNoZ is disabled,
-use the normal Helm upgrade at the end of this section.
-
-**First pass: upgrade ClickHouse with migration and dashboard reconciliation disabled.** The migration is a
-`pre-upgrade` hook, so it otherwise runs against the old ClickHouse server.
-Keep the current SigNoZ and collector tags; these example tags match OBaaS 2.1.0:
-
-```bash
-helm upgrade <app-release> helm/infra-charts/obaas \
-  -n <application-namespace> \
-  -f <customer-values-file> \
-  --set signoz.telemetryStoreMigrator.enabled=false \
-  --set signoz.setup.enabled=false \
-  --set signoz.clickhouse.image.tag=25.12.5 \
-  --set signoz.signoz.image.tag=v0.113.0 \
-  --set signoz.otelCollector.image.tag=v0.144.1 \
-  --wait --timeout 30m
-```
-
-Use your currently running tags for other starting versions. This pass also
-applies other application-chart changes. Keep the same complete values file,
-release, and namespace for both passes.
-
-`signoz.setup.enabled=false` skips the OBaaS setup hook, including dashboard
-reconciliation. The current hook uses the V2 dashboard API, which the retained
-older SigNoZ version does not support. Keep it disabled only for the first pass;
-other Helm hooks remain enabled.
-
-Verify ClickHouse is healthy and the running server reports `25.12.5` before
-continuing (configure client authentication if required):
-
-```bash
-kubectl get pods -n <application-namespace> \
-  -l clickhouse.altinity.com/chi=<app-release>-clickhouse
-kubectl exec -n <application-namespace> <clickhouse-pod> -c clickhouse -- \
-  clickhouse-client --query 'SELECT version()'
-```
-
-**Second pass: upgrade SigNoZ and the collector with migration enabled.**
-
-```bash
-helm upgrade <app-release> helm/infra-charts/obaas \
-  -n <application-namespace> \
-  -f <customer-values-file> \
-  --set signoz.telemetryStoreMigrator.enabled=true \
-  --set signoz.setup.enabled=true \
-  --set signoz.telemetryStoreMigrator.upgradeHelmHooks=true \
-  --set signoz.clickhouse.image.tag=25.12.5 \
-  --set signoz.signoz.image.tag=v0.142.1 \
-  --set signoz.otelCollector.image.tag=v0.144.10 \
-  --wait --timeout 30m
-```
-
-Do not leave the migrator or setup hook disabled. The second pass re-enables
-dashboard reconciliation against the upgraded SigNoZ API. Setting only `upgradeHelmHooks=false` still
-runs a migration Job and does not provide this ordering.
-
-**Without SigNoZ**, use:
+For an existing OBaaS release with SigNoz disabled, use:
 
 ```bash
 helm upgrade <app-release> helm/infra-charts/obaas \

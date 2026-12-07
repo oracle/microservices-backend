@@ -80,9 +80,9 @@ component; do not copy the complete dependency values into OBaaS documentation.
     </tr>
     <tr>
       <th scope="row"><code>signoz</code></th>
-      <td>0.142.1</td>
-      <td><a href="https://github.com/SigNoz/charts/blob/signoz-0.142.1/charts/signoz/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/SigNoz/charts/blob/signoz-0.142.1/charts/signoz/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>1.0.1 (SigNoz v0.153.0)</td>
+      <td><a href="https://github.com/SigNoz/charts/blob/signoz-1.0.1/charts/signoz/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/SigNoz/charts/blob/signoz-1.0.1/charts/signoz/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>strimzi-kafka-operator</code></th>

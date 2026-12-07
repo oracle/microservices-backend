@@ -39,21 +39,25 @@ signoz:
     persistence:
       enabled: true
       size: 500Gi
-    zookeeper:
-      replicaCount: 1
-      # MiB; leave room for JVM native memory and filesystem cache.
-      heapSize: 1024
-      resources:
-        requests:
-          cpu: "250m"
-          memory: 2Gi
-        limits:
-          cpu: "1"
-          memory: 4Gi
-      persistence:
-        enabled: true
-        size: 20Gi
-    clickhouseOperator:
+  keeper:
+    enabled: false
+  zookeeper:
+    enabled: true
+    replicaCount: 1
+    # MiB; leave room for JVM native memory and filesystem cache.
+    heapSize: 1024
+    resources:
+      requests:
+        cpu: "250m"
+        memory: 2Gi
+      limits:
+        cpu: "1"
+        memory: 4Gi
+    persistence:
+      enabled: true
+      size: 20Gi
+  altinity-clickhouse-operator:
+    operator:
       resources:
         requests:
           cpu: "100m"
@@ -61,43 +65,34 @@ signoz:
         limits:
           cpu: "500m"
           memory: 512Mi
-      metricsExporter:
-        resources:
-          requests:
-            cpu: "100m"
-            memory: 128Mi
-          limits:
-            cpu: "500m"
-            memory: 256Mi
-      # These TTLs cover diagnostic history, not application telemetry.
-      zookeeperLog:
-        ttl: 3
-      queryLog:
-        ttl: 7
-      partLog:
-        ttl: 7
-      traceLog:
-        ttl: 3
-      asynchronousInsertLog:
-        ttl: 3
-      asynchronousMetricLog:
-        ttl: 3
-      metricLog:
-        ttl: 3
-      queryThreadLog:
-        ttl: 3
-      queryViewsLog:
-        ttl: 3
-      processorsProfileLog:
-        ttl: 3
-      sessionLog:
-        ttl: 7
-      blobStorageLog:
-        ttl: 3
-      backupLog:
-        ttl: 3
-      crashLog:
-        ttl: 7
+    metrics:
+      resources:
+        requests:
+          cpu: "100m"
+          memory: 128Mi
+        limits:
+          cpu: "500m"
+          memory: 256Mi
+    configs:
+      configdFiles:
+        # Retention for ClickHouse system logs.
+        99-obaas-diagnostic-ttl.xml: |
+          <yandex>
+            <zookeeper_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></zookeeper_log>
+            <query_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></query_log>
+            <part_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></part_log>
+            <trace_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></trace_log>
+            <asynchronous_insert_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></asynchronous_insert_log>
+            <asynchronous_metric_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></asynchronous_metric_log>
+            <metric_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></metric_log>
+            <query_thread_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></query_thread_log>
+            <query_views_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></query_views_log>
+            <processors_profile_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></processors_profile_log>
+            <session_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></session_log>
+            <blob_storage_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></blob_storage_log>
+            <backup_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></backup_log>
+            <crash_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></crash_log>
+          </yandex>
   telemetryStoreMigrator:
     # Keep the bundled chart's replication behavior; this is its current value
     # name, rather than schemaMigrator from older upstream examples.
@@ -120,8 +115,9 @@ signoz:
       limits:
         cpu: "2"
         memory: 4Gi
-    additionalEnvs:
-      GOMEMLIMIT: 2400MiB
+    env:
+      - name: GOMEMLIMIT
+        value: "2400MiB"
     config:
       processors:
         memory_limiter:
@@ -141,7 +137,7 @@ signoz:
       service:
         pipelines:
           traces:
-            processors: [memory_limiter, signozspanmetrics/delta, batch]
+            processors: [memory_limiter, signozspanmetrics/delta, signozspanmapper, signozllmpricing, filter/drop_stale, batch]
           metrics:
             processors: [memory_limiter, batch]
           logs:
