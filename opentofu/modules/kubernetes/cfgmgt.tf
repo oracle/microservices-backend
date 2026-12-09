@@ -101,6 +101,8 @@ resource "null_resource" "apply" {
   depends_on = [
     local_sensitive_file.kubeconfig,
     local_sensitive_file.k8s_manifest,
+    local_sensitive_file.obaas_prereqs_values,
+    local_sensitive_file.obaas_values,
     oci_containerengine_node_pool.cpu_node_pool_details,
     oci_containerengine_node_pool.gpu_node_pool_details,
     oci_containerengine_addon.oraoper_addon,

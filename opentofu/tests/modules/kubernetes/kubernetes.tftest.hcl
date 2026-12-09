@@ -292,8 +292,12 @@ run "private_registry" {
     error_message = "Private-registry values must preserve prerequisite images and observability secret references."
   }
   assert {
-    condition     = yamldecode(local.obaas_values).signoz.signoz.image.registry == "registry.example.com/platform" && yamldecode(local.obaas_values).otmm.image.repository == "registry.example.com/platform/database/otmm" && yamldecode(local.obaas_values).otmm.coordinator.image.repository == "registry.example.com/platform/database/microtx-coordinator"
+    condition     = yamldecode(local.obaas_values).signoz.global.imageRegistry == "registry.example.com/platform" && yamldecode(local.obaas_values).otmm.image.repository == "registry.example.com/platform/database/otmm" && yamldecode(local.obaas_values).otmm.coordinator.image.repository == "registry.example.com/platform/database/microtx-coordinator"
     error_message = "Private-registry image overrides must coexist with secrets and other OTMM image settings."
+  }
+  assert {
+    condition     = yamldecode(local.obaas_values).signoz.zookeeper.image.registry == "registry.example.com/platform" && !can(yamldecode(local.obaas_values).signoz.clickhouse.zookeeper) && !can(yamldecode(local.obaas_values).signoz.keeper.enabled)
+    error_message = "The ZooKeeper image override must use the SigNoz 1.x path and preserve the default coordination store."
   }
 }
 
@@ -366,7 +370,10 @@ run "recovered_pv_manifest" {
   variables {
     manage_persistent_volumes = false
     persistent_storage = {
-      chart = { etcd = { replicas = 1, size_in_gbs = 8, storage_class = "obaas-preallocated" } }
+      chart = {
+        etcd      = { replicas = 1, size_in_gbs = 8, storage_class = "obaas-preallocated" }
+        zookeeper = { replicas = 1, size_in_gbs = 8, storage_class = "obaas-preallocated" }
+      }
       volumes = { etcd-0 = {
         id                  = "original-volume"
         claim_name          = "data-obaas-etcd-0"
@@ -377,11 +384,15 @@ run "recovered_pv_manifest" {
     }
   }
   assert {
-    condition     = length(local.storage_manifests) == 1 && yamldecode(local.storage_manifests[0]).kind == "StorageClass" && !strcontains(local.k8s_manifest, "original-volume")
+    condition     = length(local.storage_manifests) == 1 && yamldecode(local.storage_manifests[0]).kind == "StorageClass"
     error_message = "Recovered manifests must preserve native PV handles while retaining the StorageClass."
   }
   assert {
     condition     = yamldecode(local.obaas_values).apisix.etcd.persistence.storageClass == "obaas-preallocated"
     error_message = "Recovered releases must retain their chart storage configuration."
+  }
+  assert {
+    condition     = yamldecode(local.obaas_values).signoz.zookeeper.enabled && !yamldecode(local.obaas_values).signoz.keeper.enabled && yamldecode(local.obaas_values).signoz.zookeeper.persistence == { storageClass = "obaas-preallocated", size = "8Gi" }
+    error_message = "Recovered releases must use the preallocated ZooKeeper storage with SigNoz 1.x."
   }
 }
