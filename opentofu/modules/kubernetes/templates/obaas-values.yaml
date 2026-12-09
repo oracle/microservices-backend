@@ -46,44 +46,18 @@ signoz:
             name: "${label}-signoz"
             key: password
 %{ if byo_ocir_url != "" ~}
-    image:
-      registry: ${byo_ocir_url}
-    initContainers:
-      init:
-        image:
-          registry: ${byo_ocir_url}
   global:
     imageRegistry: ${byo_ocir_url}
-  utilities:
-    curlJq:
+  altinity-clickhouse-operator:
+    operator:
       image:
         registry: ${byo_ocir_url}
-    busybox:
+    metrics:
       image:
         registry: ${byo_ocir_url}
-    kubectl:
-      image:
-        registry: ${byo_ocir_url}
-  schemaMigrator:
-    image:
-      registry: ${byo_ocir_url}
-    initContainers:
-      init:
-        image:
-          registry: ${byo_ocir_url}
-      chReady:
-        image:
-          registry: ${byo_ocir_url}
-      wait:
-        image:
-          registry: ${byo_ocir_url}
-  otelCollector:
-    image:
-      registry: ${byo_ocir_url}
 %{ endif ~}
-%{ if contains(keys(storage), "clickhouse") || byo_ocir_url != "" ~}
-  clickhouse:
 %{ if contains(keys(storage), "clickhouse") ~}
+  clickhouse:
     cluster: cluster
     layout:
       shardsCount: 1
@@ -92,32 +66,23 @@ signoz:
       storageClass: ${storage.clickhouse.storage_class}
       size: ${storage.clickhouse.size_in_gbs}Gi
 %{ endif ~}
-%{ if contains(keys(storage), "zookeeper") || byo_ocir_url != "" ~}
-    zookeeper:
 %{ if contains(keys(storage), "zookeeper") ~}
-      replicaCount: ${storage.zookeeper.replicas}
-      persistence:
-        storageClass: ${storage.zookeeper.storage_class}
-        size: ${storage.zookeeper.size_in_gbs}Gi
+  # The preallocated volume is bound to the ZooKeeper claim.
+  keeper:
+    enabled: false
 %{ endif ~}
-%{ if byo_ocir_url != "" ~}
-      image:
-        registry: ${byo_ocir_url}
-%{ endif ~}
+%{ if contains(keys(storage), "zookeeper") || byo_ocir_url != "" ~}
+  zookeeper:
+%{ if contains(keys(storage), "zookeeper") ~}
+    enabled: true
+    replicaCount: ${storage.zookeeper.replicas}
+    persistence:
+      storageClass: ${storage.zookeeper.storage_class}
+      size: ${storage.zookeeper.size_in_gbs}Gi
 %{ endif ~}
 %{ if byo_ocir_url != "" ~}
     image:
       registry: ${byo_ocir_url}
-    initContainers:
-      udf:
-        image:
-          registry: ${byo_ocir_url}
-    clickhouseOperator:
-      image:
-        registry: ${byo_ocir_url}
-      metricsExporter:
-        image:
-          registry: ${byo_ocir_url}
 %{ endif ~}
 %{ endif ~}
 
