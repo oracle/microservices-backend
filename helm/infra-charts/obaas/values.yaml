@@ -1007,6 +1007,7 @@ signoz:
   zookeeper:
     # Used when a sizing profile selects ZooKeeper instead of Keeper.
     image:
+      registry: docker.io
       tag: 3.8.4
   altinity-clickhouse-operator:
     operator:
