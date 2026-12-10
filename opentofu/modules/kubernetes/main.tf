@@ -139,6 +139,8 @@ resource "oci_containerengine_addon" "certmgr_addon" {
 }
 
 resource "oci_containerengine_addon" "ingress_addon" {
+  depends_on = [oci_containerengine_addon.certmgr_addon]
+
   count                            = var.use_cluster_addons ? 1 : 0
   addon_name                       = "NativeIngressController"
   cluster_id                       = oci_containerengine_cluster.default_cluster.id
