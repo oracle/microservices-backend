@@ -119,6 +119,7 @@ resource "oci_containerengine_cluster" "default_cluster" {
 resource "oci_containerengine_addon" "oraoper_addon" {
   count                            = var.use_cluster_addons ? 1 : 0
   addon_name                       = "OracleDatabaseOperator"
+  version                          = "v2.2.0"
   cluster_id                       = oci_containerengine_cluster.default_cluster.id
   remove_addon_resources_on_delete = true
   lifecycle {
