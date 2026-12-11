@@ -26,15 +26,15 @@ component; do not copy the complete dependency values into OBaaS documentation.
     </tr>
     <tr>
       <th scope="row"><code>apisix</code></th>
-      <td>2.17.0</td>
-      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-2.17.0/charts/apisix/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-2.17.0/charts/apisix/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>3.1.0</td>
+      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-3.1.0/charts/apisix/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-3.1.0/charts/apisix/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>cert-manager</code></th>
-      <td>v1.21.2</td>
-      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.2/deploy/charts/cert-manager/README.template.md" target="_blank" rel="noopener noreferrer">README template</a></td>
-      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.2/deploy/charts/cert-manager/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>v1.21.3</td>
+      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.3/deploy/charts/cert-manager/README.template.md" target="_blank" rel="noopener noreferrer">README template</a></td>
+      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.3/deploy/charts/cert-manager/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>coherence-operator</code></th>
@@ -86,9 +86,9 @@ component; do not copy the complete dependency values into OBaaS documentation.
     </tr>
     <tr>
       <th scope="row"><code>strimzi-kafka-operator</code></th>
-      <td>1.2.0</td>
-      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.2.0/packaging/helm-charts/helm3/strimzi-kafka-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.2.0/packaging/helm-charts/helm3/strimzi-kafka-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>1.3.1</td>
+      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.3.1/packaging/helm-charts/helm3/strimzi-kafka-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.3.1/packaging/helm-charts/helm3/strimzi-kafka-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
   </tbody>
 </table>

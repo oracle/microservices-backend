@@ -171,7 +171,7 @@ The OBaaS install docs use:
 ```bash
 helm install \
   cert-manager oci://quay.io/jetstack/charts/cert-manager \
-  --version v1.21.1 \
+  --version v1.21.3 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true \
@@ -286,6 +286,8 @@ Use `opentofu/README.md` for initialization, planning, apply, and infrastructure
 Read the provisioning Kubernetes default from `opentofu/versions.tf` before each run (currently `1.36.4`), and record the planned and actual control-plane and worker versions. This provisioning default is separate from the documented Kubernetes minimum of 1.34. The CPU and GPU node pools in `opentofu/modules/kubernetes/main.tf` set `node_metadata.areLegacyImdsEndpointsDisabled` to `"true"`. Verify the setting in the plan and resulting worker-instance metadata; tooling on these workers must use IMDSv2.
 
 With `k8s_run_cfgmgt=true` (the default), apply runs `cfgmgt/apply.py`, which applies the generated Kubernetes manifest and installs `obaas-prereqs` in `obaas-system` and `obaas` in the namespace returned by `app_name`. Verify these releases using the checks below before deploying workloads. Reapply reruns configuration management; use read-only health checks when validating an existing installation.
+
+The generated Kubernetes manifest does not contain the `apisix-admin-credentials` Secret. The `obaas` Helm chart creates that Secret later, when `cfgmgt/apply.py` installs the application chart. Do not treat the absence of this Secret from the initial `kubectl apply` output as an installation failure. For test runs, `k8s_use_local_charts=true` is required to use the in-development chart that contains this template.
 
 For OCI test runs, explicitly set `k8s_use_local_charts=true` in the run's variable file before plan and apply. It selects this checkout's `helm/infra-charts/obaas-prereqs` and `helm/infra-charts/obaas` directories. Prepare dependencies using `opentofu/README.md` and verify both local chart paths exist before apply. Confirm the target versions from their `Chart.yaml` files and verify the installed release metadata; `opentofu/versions.tf` contains a release placeholder.
 
@@ -525,6 +527,10 @@ The chart defaults enable both `otmm.coordinator.enabled` and `otmm.workflowServ
 
 See the [SigNoz upgrade documentation](docs-source/site/docs/observability/upgrade/index.md) for upgrading SigNoz.
 
+### Strimzi Upgrades
+
+The prerequisite chart installs Strimzi Kafka Operator 1.3.1. Before upgrading an existing installation, follow the [Strimzi upgrade documentation](docs-source/site/docs/platform/strimzi_operator/upgrade.md). Continue only when every Strimzi custom resource and every CRD stored version uses `v1`. KafkaConnect builds must use Buildah; Kaniko and Kaniko-specific options are not supported by Strimzi 1.3.1.
+
 ### AI Optimizer And Kafka
 
 AI Optimizer requires additional planning. The example expects:
@@ -539,8 +545,8 @@ Kafka cluster creation is controlled by:
 ```yaml
 kafka:
   enabled: true
-  version: 4.2.0
-  metadataVersion: 4.2-IV1
+  version: 4.3.1
+  metadataVersion: 4.3-IV0
 ```
 
 If Kafka is enabled, confirm the Strimzi operator from `obaas-prereqs` is installed and watching the application namespace.
@@ -641,6 +647,19 @@ Subcharts do not all use the same image value shape. In private registry install
 - full `image.repository` paths for OBaaS components such as Eureka, admin-server, config-server, OTMM, database, Oracle Database Exporter, and APISIX
 - prerequisite chart image fields for external-secrets, metrics-server, kube-state-metrics, Strimzi, Coherence Operator, OpenTelemetry Operator, and Oracle Database Operator
 
+### APISIX Admin Credentials
+
+The OBaaS chart creates the `apisix-admin-credentials` Secret by default when APISIX is enabled. It generates non-public `admin` and `viewer` keys on the first Helm install and retains the existing keys during later upgrades. The Secret is created by Helm, not by OpenTofu's generated `k8s-manifest.yaml`.
+
+To manage the Secret with External Secrets or another approved secret-management workflow, create `apisix-admin-credentials` in the application namespace with non-empty `admin` and `viewer` keys, then set:
+
+```yaml
+apisixAdminCredentials:
+  create: false
+```
+
+Do not use the publicly known APISIX default keys.
+
 ### APISIX Custom Plugins
 
 Use `extraConfigMaps` to create ConfigMaps containing Lua plugin files, then use `apisix.apisix.customPlugins` to mount and register them.
@@ -734,7 +753,7 @@ Install the following Helm release when cert-manager is absent and Helm is the s
 ```bash
 helm install \
   cert-manager oci://quay.io/jetstack/charts/cert-manager \
-  --version v1.21.1 \
+  --version v1.21.3 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true \
@@ -1083,6 +1102,7 @@ Find APISIX resources:
 kubectl get pods -n <application-namespace> | grep apisix
 kubectl get svc -n <application-namespace> | grep apisix
 kubectl get configmap -n <application-namespace> | grep apisix
+kubectl get secret apisix-admin-credentials -n <application-namespace>
 ```
 
 Port-forward the admin service:
@@ -1091,22 +1111,24 @@ Port-forward the admin service:
 kubectl -n <application-namespace> port-forward svc/<apisix-admin-service-name> 9180:9180
 ```
 
-Retrieve the admin key from the APISIX configmap. If the configmap is named `apisix`, the docs show:
+Retrieve the admin key from the retained Secret:
 
 ```bash
-kubectl -n <application-namespace> get configmap apisix -o yaml \
-  | yq '.data."config.yaml"' \
-  | yq '.deployment.admin.admin_key[] | select(.name == "admin") | .key'
+admin_key="$(kubectl -n <application-namespace> get secret \
+  apisix-admin-credentials \
+  -o jsonpath='{.data.admin}' | base64 --decode)"
 ```
 
-If the configmap name is release-prefixed, substitute the discovered configmap name.
+Confirm that `admin_key` is non-empty. Do not print or log its value.
 
 Smoke test:
 
 ```bash
 curl http://127.0.0.1:9180/apisix/admin/routes \
-  -H "X-API-key: <admin-key>" \
+  -H "X-API-KEY: ${admin_key}" \
   -X GET
+
+unset admin_key
 ```
 
 Expected:

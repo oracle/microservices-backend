@@ -476,15 +476,13 @@ The OBaaS platform uses [Apache APISIX](https://apisix.apache.org/) as its API g
 
 ### Get the APISIX Admin Key
 
-The admin API key is stored in the APISIX ConfigMap:
+The admin API key is stored in the `apisix-admin-credentials` Secret:
 
 ```bash
-# Replace <obaas-release> with your release name
-kubectl get configmap <obaas-release>-apisix -n <namespace> \
-  -o jsonpath='{.data.config\.yaml}' | grep -A2 '"admin"'
+admin_key="$(kubectl -n <namespace> get secret \
+  apisix-admin-credentials \
+  -o jsonpath='{.data.admin}' | base64 --decode)"
 ```
-
-Look for the `key:` value under the admin user.
 
 ### Port-Forward to the Admin API
 

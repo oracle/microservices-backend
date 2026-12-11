@@ -37,7 +37,7 @@ dependencies:
     repository: "file://../../app-charts/signoz-dashboards"
     condition: signoz-dashboards.enabled
   - name: apisix
-    version: "2.17.0"
+    version: "3.1.0"
     repository: https://apache.github.io/apisix-helm-chart
     condition: apisix.enabled
   - name: ai-optimizer

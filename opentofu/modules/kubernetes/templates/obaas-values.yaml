@@ -126,6 +126,8 @@ coherence-operator:
 %{ endif ~}
 
 # -- APISIX
+# The obaas Helm chart creates and retains the apisix-admin-credentials Secret
+# by default. OpenTofu does not include this Secret in k8s-manifest.yaml.
 apisix:
 %{ if byo_ocir_url != "" ~}
   global:

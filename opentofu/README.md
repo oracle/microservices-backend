@@ -48,6 +48,14 @@ ls ../helm/infra-charts/obaas-prereqs/Chart.yaml ../helm/infra-charts/obaas/Char
 
 For direct IaC runs, `k8s_use_local_charts=false` selects the published chart version configured in `cfgmgt/apply.py`. The Resource Manager build vendors charts into the stack package; preserve the sibling chart layout when packaging or moving configuration management to another host.
 
+Configuration management first applies `k8s-manifest.yaml`, then installs
+`obaas-prereqs`, followed by `obaas`. The initial manifest does not contain the
+`apisix-admin-credentials` Secret. When APISIX is enabled, the `obaas` Helm
+chart creates and retains that Secret during the final application-chart step.
+Its absence from the initial `kubectl apply` output is therefore expected. Use
+`k8s_use_local_charts=true` to test this in-development template until the
+updated OBaaS chart is published.
+
 ## Storage and Recovery Internals
 
 `modules/kubernetes/storage` owns the inventory shared by OCI volume provisioning, generated PVs, and chart storage settings. Update it when changing chart replica counts or storage requests. `cfgmgt/apply.py` applies the generated manifest before Helm installation. See [Primary Storage](../docs-source/site/docs/setup/cloud/oci.mdx#primary-storage) for storage behavior and migration instructions.

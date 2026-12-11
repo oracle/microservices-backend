@@ -50,6 +50,10 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 
 * Kubernetes 1.36 and 1.37 are supported by the OBaaS charts.
 * The Oracle Database Operator chart is refreshed to chart version 0.2.0 and operator version 2.2.0, with strict values validation, namespace overrides, a dedicated ServiceAccount, release-specific cluster RBAC, and release-specific webhook names.
+* Oracle Database Observability Exporter is updated to version 2.5.3.
+* Apache APISIX is updated to version 3.21.0 with Helm chart 3.1.0. The chart now uses non-public, Secret-backed Admin API credentials. See [Upgrade Apache APISIX](../platform/apacheapisix/upgrade.md).
+* cert-manager is updated to v1.21.3, including security updates, an ACME Renewal Information loop fix, and stricter ownership checks for next-private-key Secrets.
+* Strimzi Kafka Operator is updated from 1.2.0 to 1.3.1 while Kafka remains at 4.3.1. Existing pre-`v1` custom resources and Kaniko-based KafkaConnect builds require migration. See [Upgrade the Strimzi Kafka Operator](../platform/strimzi_operator/upgrade.md).
 * APISIX service discovery uses direct endpoints for all three Eureka replicas and increased registry timeouts. Eureka keeps Jetty connections open longer than the APISIX/OpenResty pooled connection lifetime to avoid stale keepalive connections.
 * The APISIX pod automatically registers the required OpenTelemetry plugin metadata.
 * Fresh installations use SigNoz v0.153.0 from Helm chart 1.0.1 and ClickHouse Keeper as the default coordination store.
@@ -79,14 +83,15 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
   <tbody>
     <tr><th scope="row">AI Optimizer</th><td><code>container-registry.oracle.com/obaas/optimizer</code></td><td>2.5.0</td></tr>
     <tr><th scope="row">Alpine Kubernetes Tools</th><td><code>docker.io/alpine/k8s</code></td><td>1.36.4</td></tr>
-    <tr><th scope="row">Apache APISIX</th><td><code>docker.io/apache/apisix</code></td><td>3.18.0-ubuntu</td></tr>
+    <tr><th scope="row">Apache APISIX</th><td><code>docker.io/apache/apisix</code></td><td>3.21.0-ubuntu</td></tr>
     <tr><th scope="row">BusyBox</th><td><code>docker.io/busybox</code></td><td>1.35</td></tr>
     <tr><th scope="row">BusyBox</th><td><code>docker.io/busybox</code></td><td>1.37</td></tr>
     <tr><th scope="row">BusyBox</th><td><code>docker.io/busybox</code></td><td>latest</td></tr>
-    <tr><th scope="row">Cert Manager (CA Injector)</th><td><code>quay.io/jetstack/cert-manager-cainjector</code></td><td>v1.21.2</td></tr>
-    <tr><th scope="row">Cert Manager (Controller)</th><td><code>quay.io/jetstack/cert-manager-controller</code></td><td>v1.21.2</td></tr>
-    <tr><th scope="row">Cert Manager (Startup API Check)</th><td><code>quay.io/jetstack/cert-manager-startupapicheck</code></td><td>v1.21.2</td></tr>
-    <tr><th scope="row">Cert Manager (Webhook)</th><td><code>quay.io/jetstack/cert-manager-webhook</code></td><td>v1.21.2</td></tr>
+    <tr><th scope="row">Cert Manager (ACME Solver)</th><td><code>quay.io/jetstack/cert-manager-acmesolver</code></td><td>v1.21.3</td></tr>
+    <tr><th scope="row">Cert Manager (CA Injector)</th><td><code>quay.io/jetstack/cert-manager-cainjector</code></td><td>v1.21.3</td></tr>
+    <tr><th scope="row">Cert Manager (Controller)</th><td><code>quay.io/jetstack/cert-manager-controller</code></td><td>v1.21.3</td></tr>
+    <tr><th scope="row">Cert Manager (Startup API Check)</th><td><code>quay.io/jetstack/cert-manager-startupapicheck</code></td><td>v1.21.3</td></tr>
+    <tr><th scope="row">Cert Manager (Webhook)</th><td><code>quay.io/jetstack/cert-manager-webhook</code></td><td>v1.21.3</td></tr>
     <tr><th scope="row">ClickHouse Keeper</th><td><code>docker.io/clickhouse/clickhouse-keeper</code></td><td>25.12.5</td></tr>
     <tr><th scope="row">ClickHouse Metrics Exporter</th><td><code>docker.io/altinity/metrics-exporter</code></td><td>0.27.4</td></tr>
     <tr><th scope="row">ClickHouse Operator</th><td><code>docker.io/altinity/clickhouse-operator</code></td><td>0.27.4</td></tr>
@@ -101,15 +106,17 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr><th scope="row">etcd</th><td><code>docker.io/bitnamilegacy/etcd</code></td><td>3.6.1</td></tr>
     <tr><th scope="row">Eureka</th><td><code>container-registry.oracle.com/obaas/service-registry</code></td><td>27.1.0</td></tr>
     <tr><th scope="row">External Secrets</th><td><code>ghcr.io/external-secrets/external-secrets</code></td><td>v2.10.0</td></tr>
-    <tr><th scope="row">Kafka</th><td><code>quay.io/strimzi/kafka</code></td><td>1.2.0-kafka-4.3.1</td></tr>
+    <tr><th scope="row">Kafka</th><td><code>quay.io/strimzi/kafka</code></td><td>1.3.1-kafka-4.3.1</td></tr>
+    <tr><th scope="row">Kafka Bridge</th><td><code>quay.io/strimzi/kafka-bridge</code></td><td>1.2.1</td></tr>
     <tr><th scope="row">Kube State Metrics</th><td><code>registry.k8s.io/kube-state-metrics/kube-state-metrics</code></td><td>v2.20.0</td></tr>
     <tr><th scope="row">kubectl</th><td><code>registry.k8s.io/kubectl</code></td><td>v1.36.3</td></tr>
+    <tr><th scope="row">Maven Builder</th><td><code>quay.io/strimzi/maven-builder</code></td><td>1.3.1</td></tr>
     <tr><th scope="row">Metrics Server</th><td><code>registry.k8s.io/metrics-server/metrics-server</code></td><td>v0.9.0</td></tr>
     <tr><th scope="row">MicroTx Console</th><td><code>container-registry.oracle.com/database/microtx-console</code></td><td>26.1.2</td></tr>
     <tr><th scope="row">MicroTx Coordinator</th><td><code>container-registry.oracle.com/database/microtx-coordinator</code></td><td>26.1.2</td></tr>
     <tr><th scope="row">MicroTx Workflow</th><td><code>container-registry.oracle.com/database/microtx-workflow</code></td><td>26.1.2</td></tr>
     <tr><th scope="row">OBaaS Admin Server</th><td><code>container-registry.oracle.com/obaas/admin-server</code></td><td>27.1.0</td></tr>
-    <tr><th scope="row">Observability Exporter</th><td><code>container-registry.oracle.com/database/observability-exporter</code></td><td>2.5.0</td></tr>
+    <tr><th scope="row">Observability Exporter</th><td><code>container-registry.oracle.com/database/observability-exporter</code></td><td>2.5.3</td></tr>
     <tr><th scope="row">OpenTelemetry Collector Contrib</th><td><code>docker.io/otel/opentelemetry-collector-contrib</code></td><td>0.160.0</td></tr>
     <tr><th scope="row">OpenTelemetry Collector Kubernetes</th><td><code>ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s</code></td><td>0.160.0</td></tr>
     <tr><th scope="row">OpenTelemetry Java Autoinstrumentation</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java</code></td><td>2.30.0</td></tr>
@@ -121,7 +128,8 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr><th scope="row">SigNoz</th><td><code>docker.io/signoz/signoz</code></td><td>v0.153.0</td></tr>
     <tr><th scope="row">SigNoz OpenTelemetry Collector</th><td><code>docker.io/signoz/signoz-otel-collector</code></td><td>v0.166.0</td></tr>
     <tr><th scope="row">SQLcl</th><td><code>container-registry.oracle.com/database/sqlcl</code></td><td>26.2.2</td></tr>
-    <tr><th scope="row">Strimzi Operator</th><td><code>quay.io/strimzi/operator</code></td><td>1.2.0</td></tr>
+    <tr><th scope="row">Strimzi Buildah Builder</th><td><code>quay.io/strimzi/buildah</code></td><td>1.3.1</td></tr>
+    <tr><th scope="row">Strimzi Operator</th><td><code>quay.io/strimzi/operator</code></td><td>1.3.1</td></tr>
     <tr><th scope="row">ZooKeeper</th><td><code>docker.io/signoz/zookeeper</code></td><td>3.8.4</td></tr>
   </tbody>
 </table>
