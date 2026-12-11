@@ -2,7 +2,7 @@
 
 This directory contains the Helm charts for Oracle Backend for Microservices and AI (OBaaS).
 
-The current development charts deploy OBaaS application version **2.2.0**:
+The current development charts deploy OBaaS application version **27.1.0**:
 
 - `infra-charts/obaas-prereqs` — cluster-singleton prerequisites; install once per cluster.
 - `infra-charts/obaas` — namespace-scoped OBaaS platform; install once per tenant or application namespace.
@@ -51,9 +51,16 @@ Use `values-sidb-free.yaml` for an in-cluster development database or `values-ex
 
 - `obaas-prereqs` is cluster-singleton. Do not install it separately for each tenant.
 - Envoy Gateway is enabled by default.
-- ingress-nginx is deprecated and disabled by default; enable it only for legacy Ingress API environments.
+- ingress-nginx has been removed. Use Envoy Gateway or an externally managed ingress controller.
+- When APISIX is enabled, the `obaas` chart creates the `apisix-admin-credentials` Secret during Helm installation and retains its non-public `admin` and `viewer` keys during upgrades. This Secret is not created by an OpenTofu-generated Kubernetes manifest.
+- `obaas-prereqs` installs Strimzi Kafka Operator 1.3.1. The OBaaS-managed Kafka version remains 4.3.1.
 - SigNoz is enabled by default. Upgrading an existing release with SigNoz requires explicit destructive-replacement confirmation.
 - For `SIDB-FREE` and `ADB-FREE`, review PVC retention before uninstalling. `global.cleanupPVCs: true` removes database storage on uninstall.
+
+Before upgrading an existing installation, review the
+[Apache APISIX upgrade procedure](../docs-source/site/docs/platform/apacheapisix/upgrade.md)
+and the
+[Strimzi Kafka Operator upgrade procedure](../docs-source/site/docs/platform/strimzi_operator/upgrade.md).
 
 ## Documentation and configuration
 

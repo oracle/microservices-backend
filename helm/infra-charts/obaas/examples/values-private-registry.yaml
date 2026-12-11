@@ -188,7 +188,7 @@ oracle-database-exporter:
   replicas: 1
   image:
     repository: myregistry.example.com/database/observability-exporter
-    tag: "2.5.0"
+    tag: "2.5.3"
   # Busybox sidecar for tailing alert.log
   busybox:
     repository: myregistry.example.com/busybox
@@ -336,6 +336,12 @@ apisix:
 
   # APISIX configuration
   apisix:
+    admin:
+      credentials:
+        secretName: "apisix-admin-credentials"
+        secretAdminKey: "admin"
+        secretViewerKey: "viewer"
+
     # Minimal plugins list - only what routes actually use
     # (prometheus is in APISIX defaults, but opentelemetry is not)
     plugins:
@@ -489,12 +495,60 @@ apisix:
   # Full registry path required for clusters with short name mode enforcing
   image:
     repository: "myregistry.example.com/apache/apisix"
-    tag: "3.18.0-ubuntu"
+    tag: "3.21.0-ubuntu"
 
   # Init container image
   initContainer:
     image: "myregistry.example.com/busybox"
     tag: "1.37"
+
+  # Keep the APISIX plugin-metadata sidecar air-gapped as well. This replaces
+  # the default extraContainers list, so keep it aligned with values.yaml.
+  extraContainers:
+    - name: apisix-plugin-metadata
+      image: "myregistry.example.com/alpine/k8s:1.36.4"
+      env:
+        - name: APISIX_ADMIN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: apisix-admin-credentials
+              key: admin
+      command: ["sh", "-c"]
+      args:
+        - |
+          set -e
+          until curl -s -o /dev/null http://127.0.0.1:9180/apisix/admin/routes; do
+            echo "Waiting for apisix admin API..."; sleep 5
+          done
+
+          admin_key="${APISIX_ADMIN_KEY}"
+          if [ -z "$admin_key" ] || [ "$admin_key" = "null" ]; then
+            echo "ERROR: APISIX_ADMIN_KEY is empty"
+            exit 1
+          fi
+
+          payload=$(yq -o=json '.plugin_attr.opentelemetry' /apisix-config/config.yaml)
+
+          http_status=$(curl -s -o /dev/null -w "%{http_code}" \
+            http://127.0.0.1:9180/apisix/admin/plugin_metadata/opentelemetry \
+            -H "X-API-KEY: ${admin_key}" \
+            -X PUT \
+            -d "$payload")
+
+          unset admin_key
+
+          if [ "$http_status" -ge 200 ] && [ "$http_status" -lt 300 ]; then
+            echo "APISIX opentelemetry plugin_metadata configured successfully (HTTP ${http_status})"
+          else
+            echo "ERROR: failed to set plugin_metadata (HTTP ${http_status})"
+            exit 1
+          fi
+
+          exec sleep infinity
+      volumeMounts:
+        - name: apisix-config
+          mountPath: /apisix-config
+          readOnly: true
 
 
 # =============================================================================

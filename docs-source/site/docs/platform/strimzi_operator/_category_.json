@@ -1,0 +1,10 @@
+{
+  "label": "Strimzi Kafka Operator",
+  "position": 2,
+  "collapsible": true,
+  "collapsed": true,
+  "link": {
+    "type": "doc",
+    "id": "platform/strimzi_operator/index"
+  }
+}

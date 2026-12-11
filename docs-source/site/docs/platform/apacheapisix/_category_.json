@@ -1,0 +1,10 @@
+{
+  "label": "Apache APISIX",
+  "position": 1,
+  "collapsible": true,
+  "collapsed": true,
+  "link": {
+    "type": "doc",
+    "id": "platform/apacheapisix/index"
+  }
+}

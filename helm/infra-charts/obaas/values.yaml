@@ -225,6 +225,14 @@ apisix:
 
   # APISIX configuration
   apisix:
+    admin:
+      credentials:
+        # APISIX chart 3.x rejects the public default keys used by older
+        # releases. OBaaS creates and retains this Secret by default.
+        secretName: "apisix-admin-credentials"
+        secretAdminKey: "admin"
+        secretViewerKey: "viewer"
+
     # Emit spans for the complete APISIX request lifecycle, not only the
     # gateway request span.
     tracing: true
@@ -402,7 +410,7 @@ apisix:
   # Full registry path required for clusters with short name mode enforcing
   image:
     repository: "docker.io/apache/apisix"
-    tag: "3.18.0-ubuntu"
+    tag: "3.21.0-ubuntu"
 
   # Init container image
   initContainer:
@@ -420,6 +428,12 @@ apisix:
   extraContainers:
     - name: apisix-plugin-metadata
       image: "docker.io/alpine/k8s:1.36.4"
+      env:
+        - name: APISIX_ADMIN_KEY
+          valueFrom:
+            secretKeyRef:
+              name: apisix-admin-credentials
+              key: admin
       command: ["sh", "-c"]
       args:
         - |
@@ -428,9 +442,9 @@ apisix:
             echo "Waiting for apisix admin API..."; sleep 5
           done
 
-          admin_key=$(yq '.deployment.admin.admin_key[] | select(.name == "admin") | .key' /apisix-config/config.yaml)
+          admin_key="${APISIX_ADMIN_KEY}"
           if [ -z "$admin_key" ] || [ "$admin_key" = "null" ]; then
-            echo "ERROR: could not extract APISIX admin_key from mounted config"
+            echo "ERROR: APISIX_ADMIN_KEY is empty"
             exit 1
           fi
 
@@ -456,6 +470,12 @@ apisix:
         - name: apisix-config
           mountPath: /apisix-config
           readOnly: true
+
+# APISIX Helm chart 3.x requires non-public Admin API keys. By default OBaaS
+# creates and retains the apisix-admin-credentials Secret. Set create to false
+# only when that Secret is provisioned separately.
+apisixAdminCredentials:
+  create: true
 
 # Admin Server
 admin-server:
@@ -688,7 +708,7 @@ oracle-database-exporter:
   replicas: 1
   image:
     repository: container-registry.oracle.com/database/observability-exporter
-    tag: "2.5.0"
+    tag: "2.5.3"
   # Busybox sidecar for tailing alert.log
   busybox:
     repository: docker.io/busybox

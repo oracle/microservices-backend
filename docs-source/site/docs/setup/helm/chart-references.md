@@ -3,16 +3,26 @@ title: Dependent Helm Chart References
 sidebar_position: 4
 ---
 
-OBaaS 27.1.0 uses the dependent charts listed below. Each link is pinned to the
-chart release bundled with this OBaaS release and opens the upstream chart's
-rendered README or values file. Use these references when customizing a
-component; do not copy the complete dependency values into OBaaS documentation.
+Use this page to find the README and complete values reference for each Helm
+chart used by OBaaS. The versions in the tables are **dependency chart
+versions**, not necessarily the versions of the applications or container
+images that those charts deploy.
 
-<table aria-label="Dependent Helm Chart References table">
+For the OBaaS product version, the top-level `obaas` and `obaas-prereqs` chart
+versions, deployed application versions, image versions, and changes in this
+release, see the [release notes](../../rel_notes/index.mdx). For clarity, OBaaS
+27.1.0 currently uses chart version 0.2.0 for both top-level charts. The chart
+version and product version use separate version sequences.
+
+## `obaas` Dependencies
+
+These dependencies are declared by `helm/infra-charts/obaas/Chart.yaml`.
+
+<table aria-label="obaas dependent Helm chart references">
   <thead>
     <tr>
-      <th scope="col">Chart</th>
-      <th scope="col">Version</th>
+      <th scope="col">Dependency chart</th>
+      <th scope="col">Chart version</th>
       <th scope="col">Chart README</th>
       <th scope="col">Values reference</th>
     </tr>
@@ -26,16 +36,52 @@ component; do not copy the complete dependency values into OBaaS documentation.
     </tr>
     <tr>
       <th scope="row"><code>apisix</code></th>
-      <td>2.17.0</td>
-      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-2.17.0/charts/apisix/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-2.17.0/charts/apisix/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>3.1.0</td>
+      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-3.1.0/charts/apisix/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/apache/apisix-helm-chart/blob/apisix-3.1.0/charts/apisix/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
-      <th scope="row"><code>cert-manager</code></th>
-      <td>v1.21.2</td>
-      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.2/deploy/charts/cert-manager/README.template.md" target="_blank" rel="noopener noreferrer">README template</a></td>
-      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.2/deploy/charts/cert-manager/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <th scope="row"><code>gateway-helm</code></th>
+      <td>1.9.1</td>
+      <td>Local customized chart</td>
+      <td>Local customized chart</td>
     </tr>
+    <tr>
+      <th scope="row"><code>k8s-infra</code></th>
+      <td>0.15.0</td>
+      <td><a href="https://github.com/SigNoz/charts/blob/k8s-infra-0.15.0/charts/k8s-infra/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/SigNoz/charts/blob/k8s-infra-0.15.0/charts/k8s-infra/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>signoz</code></th>
+      <td>1.0.1</td>
+      <td><a href="https://github.com/SigNoz/charts/blob/signoz-1.0.1/charts/signoz/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/SigNoz/charts/blob/signoz-1.0.1/charts/signoz/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>signoz-dashboards</code></th>
+      <td>0.1.6</td>
+      <td>Local OBaaS chart</td>
+      <td>Local OBaaS chart</td>
+    </tr>
+  </tbody>
+</table>
+
+## `obaas-prereqs` Dependencies
+
+These cluster-singleton dependencies are declared by
+`helm/infra-charts/obaas-prereqs/Chart.yaml`.
+
+<table aria-label="obaas-prereqs dependent Helm chart references">
+  <thead>
+    <tr>
+      <th scope="col">Dependency chart</th>
+      <th scope="col">Chart version</th>
+      <th scope="col">Chart README</th>
+      <th scope="col">Values reference</th>
+    </tr>
+  </thead>
+  <tbody>
     <tr>
       <th scope="row"><code>coherence-operator</code></th>
       <td>3.6.0</td>
@@ -47,18 +93,6 @@ component; do not copy the complete dependency values into OBaaS documentation.
       <td>2.10.0</td>
       <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.10.0/deploy/charts/external-secrets/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
       <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.10.0/deploy/charts/external-secrets/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
-    </tr>
-    <tr>
-      <th scope="row"><code>gateway-helm</code></th>
-      <td>1.9.1</td>
-      <td><a href="https://github.com/envoyproxy/gateway/blob/0260554fd4f33b787aad77a129fc0ffeb00c1f29/charts/gateway-helm/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/envoyproxy/gateway/blob/0260554fd4f33b787aad77a129fc0ffeb00c1f29/charts/gateway-helm/values.tmpl.yaml" target="_blank" rel="noopener noreferrer">values template</a></td>
-    </tr>
-    <tr>
-      <th scope="row"><code>k8s-infra</code></th>
-      <td>0.15.0</td>
-      <td><a href="https://github.com/SigNoz/charts/blob/signoz-0.142.1/charts/k8s-infra/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/SigNoz/charts/blob/signoz-0.142.1/charts/k8s-infra/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>kube-state-metrics</code></th>
@@ -79,30 +113,53 @@ component; do not copy the complete dependency values into OBaaS documentation.
       <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.122.0/charts/opentelemetry-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
-      <th scope="row"><code>signoz</code></th>
-      <td>1.0.1 (SigNoz v0.153.0)</td>
-      <td><a href="https://github.com/SigNoz/charts/blob/signoz-1.0.1/charts/signoz/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/SigNoz/charts/blob/signoz-1.0.1/charts/signoz/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <th scope="row"><code>oracle-database-operator</code></th>
+      <td>0.2.0</td>
+      <td>Local vendored chart</td>
+      <td>Local vendored chart</td>
     </tr>
     <tr>
       <th scope="row"><code>strimzi-kafka-operator</code></th>
-      <td>1.2.0</td>
-      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.2.0/packaging/helm-charts/helm3/strimzi-kafka-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.2.0/packaging/helm-charts/helm3/strimzi-kafka-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>1.3.1</td>
+      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.3.1/packaging/helm-charts/helm3/strimzi-kafka-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.3.1/packaging/helm-charts/helm3/strimzi-kafka-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
   </tbody>
 </table>
 
-## Vendored Oracle Database Operator
+## External Prerequisite
 
-The `oracle-database-operator` chart is vendored locally at version 0.2.0 and
-does not publish a matching upstream chart README and values page. To inspect
-the exact chart bundled with OBaaS, run these commands from the chart checkout:
+cert-manager must be installed and healthy before `obaas-prereqs`, but it is
+not a dependency of either OBaaS chart. The installation instructions pin
+cert-manager v1.21.3. Use its
+<a href="https://github.com/cert-manager/cert-manager/blob/v1.21.3/deploy/charts/cert-manager/README.template.md" target="_blank" rel="noopener noreferrer">README template</a>
+and
+<a href="https://github.com/cert-manager/cert-manager/blob/v1.21.3/deploy/charts/cert-manager/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a>
+when preparing overrides.
+
+## Local Chart References
+
+The local charts are the source of truth where OBaaS carries a chart or
+customization in this repository:
+
+- `gateway-helm` includes OBaaS-specific image pull secret handling. Its local
+  chart takes precedence over the upstream Envoy Gateway chart.
+- `signoz-dashboards` is an OBaaS chart and has no upstream chart reference.
+- `oracle-database-operator` is vendored because there is no matching published
+  upstream chart reference.
+
+Inspect their exact README and values with:
 
 ```bash
+helm show readme helm/infra-charts/obaas/charts/gateway-helm
+helm show values helm/infra-charts/obaas/charts/gateway-helm
+
+helm show readme helm/app-charts/signoz-dashboards
+helm show values helm/app-charts/signoz-dashboards
+
 helm show readme helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz
 helm show values helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz
 ```
 
-The top-level `obaas` and `obaas-prereqs` values remain the authoritative
-OBaaS-specific configuration references.
+The top-level `obaas` and `obaas-prereqs` values remain authoritative for
+OBaaS-specific defaults and overrides.

@@ -16,7 +16,7 @@ Oracle Backend for Microservices and AI includes a set of pre-integrated platfor
   </thead>
   <tbody>
     <tr>
-      <th scope="row"><a href="./apacheapisix">Apache APISIX</a></th>
+      <th scope="row"><a href="./apacheapisix/">Apache APISIX</a></th>
       <td>Cloud-native API gateway for routing, traffic management, and rate limiting</td>
     </tr>
     <tr>

@@ -20,7 +20,7 @@ replicas with `eureka.replicas`.
 
 When APISIX is enabled, update the APISIX Eureka discovery host list to include
 each Eureka replica. See [Configure APISIX for multiple Eureka
-replicas](./apacheapisix.md#configure-apisix-for-multiple-eureka-replicas) for
+replicas](./apacheapisix/#configure-apisix-for-multiple-eureka-replicas) for
 the required configuration.
 
 ### Connection idle timeout

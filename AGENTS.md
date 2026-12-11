@@ -1,6 +1,6 @@
-# OBaaS 2.1.2 Installation Guide For AI Agents
+# OBaaS 27.1.0 Installation Guide For AI Agents
 
-This guide tells an AI agent how to plan, prepare, install, and verify Oracle Backend for Microservices and AI, commonly called OBaaS, version 2.1.2. In the product documentation, this version is the `next` documentation stream.
+This guide tells an AI agent how to plan, prepare, install, and verify Oracle Backend for Microservices and AI, commonly called OBaaS, version 27.1.0. In the product documentation, this version is the `next` documentation stream.
 
 ## Markdown Formatting
 
@@ -13,7 +13,7 @@ This guide tells an AI agent how to plan, prepare, install, and verify Oracle Ba
   - `docs-source/site/docs`
   - `helm/infra-charts`
 - Use `opentofu/README.md`, its examples, Terraform sources, templates, and `cfgmgt/apply.py` for OCI provisioning and generated Kubernetes configuration. Use `TEST-AGENT.md` for provisioning test coverage, evidence, and reporting.
-- Do not use documentation for the previous 2.0.0 version.
+- Do not use documentation for previous versioned 2.x releases.
 - Do not infer installation behavior from unrelated repository directories.
 - Treat the public docs entry point as the same content represented locally under `docs-source/site/docs/intro.md` and the setup pages under `docs-source/site/docs/setup/helm/`.
 - Treat Helm chart defaults and examples under `helm/infra-charts` as the source of truth for chart value names and installable optional components.
@@ -54,9 +54,9 @@ kubectl get nodes
 
 ### Kubernetes Cluster
 
-OBaaS 2.1.2 requires a CNCF-compliant Kubernetes cluster. The `next` prerequisites documentation states:
+OBaaS 27.1.0 requires a CNCF-compliant Kubernetes cluster. The `next` prerequisites documentation states:
 
-- Kubernetes 1.34 or later.
+- Kubernetes 1.36 or 1.37.
 - At least 3 worker nodes.
 - At least 2 OCPU and 32 GB memory per worker node.
 - A working storage provider with a storage class that supports `ReadWriteMany` persistent volumes.
@@ -171,7 +171,7 @@ The OBaaS install docs use:
 ```bash
 helm install \
   cert-manager oci://quay.io/jetstack/charts/cert-manager \
-  --version v1.21.1 \
+  --version v1.21.3 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true \
@@ -225,7 +225,7 @@ cd helm/infra-charts/tools
 ./mirror-images.sh myregistry.example.com
 ```
 
-The image list for this version is available under `helm/infra-charts/tools/image_lists/k8s_images_2.1.2.txt`.
+The image list for this version is available under `helm/infra-charts/tools/image_lists/k8s_images_27.1.0.txt`.
 
 ## Planning The Installation
 
@@ -283,9 +283,11 @@ If the target version has been published and installing from the public Helm rep
 
 Use `opentofu/README.md` for initialization, planning, apply, and infrastructure cleanup. Select the mode in `TEST-AGENT.md` and record the state location and resource ownership before provisioning.
 
-Read the provisioning Kubernetes default from `opentofu/versions.tf` before each run (currently `1.36.4`), and record the planned and actual control-plane and worker versions. This provisioning default is separate from the documented Kubernetes minimum of 1.34. The CPU and GPU node pools in `opentofu/modules/kubernetes/main.tf` set `node_metadata.areLegacyImdsEndpointsDisabled` to `"true"`. Verify the setting in the plan and resulting worker-instance metadata; tooling on these workers must use IMDSv2.
+Read the provisioning Kubernetes default from `opentofu/versions.tf` before each run (currently `1.36.4`), and record the planned and actual control-plane and worker versions. This provisioning default is separate from the documented Kubernetes 1.36–1.37 supported range. The CPU and GPU node pools in `opentofu/modules/kubernetes/main.tf` set `node_metadata.areLegacyImdsEndpointsDisabled` to `"true"`. Verify the setting in the plan and resulting worker-instance metadata; tooling on these workers must use IMDSv2.
 
 With `k8s_run_cfgmgt=true` (the default), apply runs `cfgmgt/apply.py`, which applies the generated Kubernetes manifest and installs `obaas-prereqs` in `obaas-system` and `obaas` in the namespace returned by `app_name`. Verify these releases using the checks below before deploying workloads. Reapply reruns configuration management; use read-only health checks when validating an existing installation.
+
+The generated Kubernetes manifest does not contain the `apisix-admin-credentials` Secret. The `obaas` Helm chart creates that Secret later, when `cfgmgt/apply.py` installs the application chart. Do not treat the absence of this Secret from the initial `kubectl apply` output as an installation failure. For test runs, `k8s_use_local_charts=true` is required to use the in-development chart that contains this template.
 
 For OCI test runs, explicitly set `k8s_use_local_charts=true` in the run's variable file before plan and apply. It selects this checkout's `helm/infra-charts/obaas-prereqs` and `helm/infra-charts/obaas` directories. Prepare dependencies using `opentofu/README.md` and verify both local chart paths exist before apply. Confirm the target versions from their `Chart.yaml` files and verify the installed release metadata; `opentofu/versions.tf` contains a release placeholder.
 
@@ -348,7 +350,7 @@ OBaaS uses two Helm charts.
 
 ### Choose And Layer Values Files
 
-Start from the closest example and add only the overrides needed for the environment. For an in-development version such as the current 2.1.2 work, use the local chart path:
+Start from the closest example and add only the overrides needed for the environment. For an in-development version such as the current 27.1.0 work, use the local chart path:
 
 ```bash
 helm upgrade --install <app-release> helm/infra-charts/obaas \
@@ -525,6 +527,10 @@ The chart defaults enable both `otmm.coordinator.enabled` and `otmm.workflowServ
 
 See the [SigNoz upgrade documentation](docs-source/site/docs/observability/upgrade/index.md) for upgrading SigNoz.
 
+### Strimzi Upgrades
+
+The prerequisite chart installs Strimzi Kafka Operator 1.3.1. Before upgrading an existing installation, follow the [Strimzi upgrade documentation](docs-source/site/docs/platform/strimzi_operator/upgrade.md). Continue only when every Strimzi custom resource and every CRD stored version uses `v1`. KafkaConnect builds must use Buildah; Kaniko and Kaniko-specific options are not supported by Strimzi 1.3.1.
+
 ### AI Optimizer And Kafka
 
 AI Optimizer requires additional planning. The example expects:
@@ -539,8 +545,8 @@ Kafka cluster creation is controlled by:
 ```yaml
 kafka:
   enabled: true
-  version: 4.2.0
-  metadataVersion: 4.2-IV1
+  version: 4.3.1
+  metadataVersion: 4.3-IV0
 ```
 
 If Kafka is enabled, confirm the Strimzi operator from `obaas-prereqs` is installed and watching the application namespace.
@@ -641,6 +647,19 @@ Subcharts do not all use the same image value shape. In private registry install
 - full `image.repository` paths for OBaaS components such as Eureka, admin-server, config-server, OTMM, database, Oracle Database Exporter, and APISIX
 - prerequisite chart image fields for external-secrets, metrics-server, kube-state-metrics, Strimzi, Coherence Operator, OpenTelemetry Operator, and Oracle Database Operator
 
+### APISIX Admin Credentials
+
+The OBaaS chart creates the `apisix-admin-credentials` Secret by default when APISIX is enabled. It generates non-public `admin` and `viewer` keys on the first Helm install and retains the existing keys during later upgrades. The Secret is created by Helm, not by OpenTofu's generated `k8s-manifest.yaml`.
+
+To manage the Secret with External Secrets or another approved secret-management workflow, create `apisix-admin-credentials` in the application namespace with non-empty `admin` and `viewer` keys, then set:
+
+```yaml
+apisixAdminCredentials:
+  create: false
+```
+
+Do not use the publicly known APISIX default keys.
+
 ### APISIX Custom Plugins
 
 Use `extraConfigMaps` to create ConfigMaps containing Lua plugin files, then use `apisix.apisix.customPlugins` to mount and register them.
@@ -734,7 +753,7 @@ Install the following Helm release when cert-manager is absent and Helm is the s
 ```bash
 helm install \
   cert-manager oci://quay.io/jetstack/charts/cert-manager \
-  --version v1.21.1 \
+  --version v1.21.3 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true \
@@ -1083,6 +1102,7 @@ Find APISIX resources:
 kubectl get pods -n <application-namespace> | grep apisix
 kubectl get svc -n <application-namespace> | grep apisix
 kubectl get configmap -n <application-namespace> | grep apisix
+kubectl get secret apisix-admin-credentials -n <application-namespace>
 ```
 
 Port-forward the admin service:
@@ -1091,22 +1111,24 @@ Port-forward the admin service:
 kubectl -n <application-namespace> port-forward svc/<apisix-admin-service-name> 9180:9180
 ```
 
-Retrieve the admin key from the APISIX configmap. If the configmap is named `apisix`, the docs show:
+Retrieve the admin key from the retained Secret:
 
 ```bash
-kubectl -n <application-namespace> get configmap apisix -o yaml \
-  | yq '.data."config.yaml"' \
-  | yq '.deployment.admin.admin_key[] | select(.name == "admin") | .key'
+admin_key="$(kubectl -n <application-namespace> get secret \
+  apisix-admin-credentials \
+  -o jsonpath='{.data.admin}' | base64 --decode)"
 ```
 
-If the configmap name is release-prefixed, substitute the discovered configmap name.
+Confirm that `admin_key` is non-empty. Do not print or log its value.
 
 Smoke test:
 
 ```bash
 curl http://127.0.0.1:9180/apisix/admin/routes \
-  -H "X-API-key: <admin-key>" \
+  -H "X-API-KEY: ${admin_key}" \
   -X GET
+
+unset admin_key
 ```
 
 Expected:
