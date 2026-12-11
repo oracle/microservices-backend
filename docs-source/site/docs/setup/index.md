@@ -20,7 +20,7 @@ Choose your preferred deployment method for OBaaS based on your requirements and
 
 **Prerequisites**:
 
-- Existing Kubernetes cluster (1.34+)
+- Existing Kubernetes cluster (1.36 or 1.37)
 - Helm 3.8+ installed
 - kubectl configured
 - Access to Oracle Database (19c or later)
