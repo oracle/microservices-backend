@@ -18,7 +18,6 @@ This document describes how to deploy OBaaS to an existing Kubernetes cluster us
   - [Existing Oracle AI Autonomous Database](#existing-oracle-ai-autonomous-database-configuration-values-existing-adbyaml) — Connect to a pre-provisioned Autonomous Database
   - [Other Existing Database](#other-existing-oracle-ai-database-values-byodbyaml) - Connect to another type of pre-existing Oracle AI Database, for example, an Oracle Base DB, or an on-premises Oracle Database
   - [Multi-Tenant](#multi-tenant-setup-values-tenant1yaml-values-tenant2yaml) — Run multiple OBaaS instances in one cluster
-  - [Namespace and Scope](#namespace-and-scope-configuration-values-namespace-overrideyaml) — Control which namespaces components watch
   - [SigNoz Existing Secret](#signoz-existing-secret-values-signoz-existing-secretyaml) — Pre-provisioned SigNoz credentials
   - [SigNoz Cold Storage](#signoz-cold-storage-values-signoz-cold-storageyaml) — Offload older observability data to S3-compatible object storage
   - [Kafka Enabled](#kafka-enabled-configuration-values-kafkayaml) — Create a Strimzi-managed Kafka cluster
@@ -37,7 +36,6 @@ Choose the example values file that best matches your deployment scenario:
 - `values-existing-adb.yaml` - Production deployments using an existing OCI Autonomous Database
 - `values-byodb.yaml` - Production deployments using an existing non-Autonomous Oracle Database
 - `values-tenant1.yaml` and `values-tenant2.yaml` - Multi-tenant deployments in a shared cluster
-- `values-namespace-override.yaml` - Custom ingress namespace watching behavior
 - `values-signoz-existing-secret.yaml` - Pre-provisioned SigNoz admin credentials
 - `values-signoz-cold-storage.yaml` - Long-term observability retention using S3-compatible object storage
 - `values-kafka.yaml` - Strimzi-managed Kafka cluster for Kafka workloads and observability
@@ -69,7 +67,6 @@ Attempting to install the obaas-prereqs chart multiple times will cause CRD vers
 **obaas** (namespace-scoped, install per tenant):
 
 - **Envoy Gateway** - Default Gateway API controller for external access
-- **ingress-nginx** - Deprecated namespace-specific ingress controller, disabled by default and available for explicit opt-in
 - **Apache APISIX** - API Gateway
 - **Eureka** - Service discovery
 - **Signoz** - Observability stack with ClickHouse
@@ -78,7 +75,7 @@ Attempting to install the obaas-prereqs chart multiple times will cause CRD vers
 - **Kafka cluster** - Optional namespace-scoped Kafka custom resource managed by the Strimzi operator from `obaas-prereqs`
 - **Coherence cluster** - Optional namespace-scoped Coherence custom resource managed by the Coherence Operator from `obaas-prereqs`
 
-Each instance operates independently in its own namespace with its own gateway resources and observability stack. Deprecated ingress-nginx is installed only when explicitly enabled.
+Each instance operates independently in its own namespace with its own gateway resources and observability stack.
 
 ```tree
 Cluster
@@ -103,7 +100,7 @@ Cluster
     └── Signoz + ClickHouse
 ```
 
-**Namespace behavior:** All OBaaS chart components deploy to the release namespace (specified with the `-n` flag during installation). Envoy Gateway is enabled by default. If deprecated ingress-nginx is explicitly enabled, it watches only its own release namespace by default (`scope.enabled: true`).
+**Namespace behavior:** All OBaaS chart components deploy to the release namespace (specified with the `-n` flag during installation). Envoy Gateway is enabled by default.
 
 **Network isolation:** The OBaaS chart installs NetworkPolicy resources in the release namespace. Effective enforcement depends on the cluster CNI plugin; use a CNI that supports Kubernetes NetworkPolicy and has policy enforcement enabled. By default, the chart establishes a default-deny baseline, allows same-namespace traffic, allows DNS egress, permits public ingress to the configured gateway or ingress entrypoints, and explicitly allows external egress for compatibility with external databases, OCI APIs, registries, and identity providers.
 
@@ -346,13 +343,7 @@ Several example configurations are provided for comparison.
       <th scope="row"><code>values-tenant1.yaml</code>, <code>values-tenant2.yaml</code></th>
       <td>Multi-tenant setups</td>
       <td>Depends</td>
-      <td>Requires unique ingress settings per tenant</td>
-    </tr>
-    <tr>
-      <th scope="row"><code>values-namespace-override.yaml</code></th>
-      <td>Namespace watch tuning</td>
-      <td>Depends</td>
-      <td>Adjusts ingress scope</td>
+      <td>Uses a separate release namespace and credentials for each tenant</td>
     </tr>
     <tr>
       <th scope="row"><code>values-signoz-existing-secret.yaml</code></th>
@@ -581,16 +572,9 @@ helm upgrade --install <app-release> obaas/obaas \
 
 #### Multi-Tenant Setup (`values-tenant1.yaml`, `values-tenant2.yaml`)
 
-Configures unique IngressClass and credentials for each tenant to allow multiple OBaaS instances in the same cluster.
+Configures credentials for each tenant. Install each release in its own namespace to run multiple OBaaS instances in the same cluster.
 
 **Use case:** Multi-tenant deployments, namespace isolation
-
-Each tenant **must** have unique values for the following to avoid conflicts:
-
-- `controller.ingressClass`
-- `controller.ingressClassResource.name`
-- `controller.ingressClassResource.controllerValue`
-- `controller.electionID`
 
 **Installation:**
 
@@ -600,18 +584,6 @@ helm upgrade --install <tenant1-release> obaas/obaas -n <tenant1-namespace> -f e
 
 # Install second tenant
 helm upgrade --install <tenant2-release> obaas/obaas -n <tenant2-namespace> -f examples/values-tenant2.yaml --create-namespace [--debug]
-```
-
-#### Namespace and Scope Configuration (`values-namespace-override.yaml`)
-
-Demonstrates legacy opt-in ingress-nginx watching scope configuration. All OBaaS components deploy to the release namespace (specified with the `-n` flag).
-
-**Use case:** Preserving legacy ingress-nginx namespace watch settings when ingress-nginx is explicitly enabled
-
-**Installation:**
-
-```bash
-helm upgrade --install <app-release> obaas/obaas -f examples/values-namespace-override.yaml -n <application-namespace> --create-namespace [--debug]
 ```
 
 #### SigNoz Existing Secret (`values-signoz-existing-secret.yaml`)
@@ -646,13 +618,10 @@ reconciliation behavior and verification commands.
 #### Upgrade SigNoZ during an existing-release upgrade
 
 Follow the [OBaaS upgrade guide](../../upgrade/index.mdx) for prerequisite and
-Envoy Gateway CRD updates and the two-step ClickHouse/SigNoZ upgrade. Older
-ClickHouse versions must be upgraded before the new pre-upgrade migration runs.
+Envoy Gateway CRD updates. Before upgrading an existing release with SigNoz,
+see the [SigNoz upgrade guide](../../observability/upgrade/index.md) for
+destructive replacement and the upstream steps for preserving data.
 
-The two-step procedure without protected recovery is for installations where
-observability data loss is acceptable. For backup and preservation, follow
-[SigNoZ's ClickHouse upgrade and backup guidance](https://signoz.io/docs/operate/migration/upgrade-0-131/).
-Do not set `signozUpgrade.mode=destructive-replace` for the in-place upgrade.
 
 #### SigNoz Cold Storage (`values-signoz-cold-storage.yaml`)
 
@@ -834,7 +803,6 @@ Each subchart has its own image configuration that must be set explicitly.
 
 **Subcharts with a dedicated registry field** (set to your registry URL):
 
-- **ingress-nginx**: `controller.image.registry` when deprecated ingress-nginx is explicitly enabled
 - **signoz**: `global.imageRegistry`
 - **SigNoz setup Job**: `signoz.setup.image.registry`, with separate
   `signoz.setup.image.repository` and `signoz.setup.image.tag` values. The default

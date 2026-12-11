@@ -1,0 +1,8 @@
+# Copyright (c) 2026, Oracle and/or its affiliates.
+# Licensed under the Universal Permissive License v1.0 as shown at http://oss.oracle.com/licenses/upl.
+apiVersion: v2
+name: signoz-dashboards
+description: Import dashboards and alert rules into an OBaaS SigNoz instance
+type: application
+version: 0.1.6
+appVersion: "27.1.0"

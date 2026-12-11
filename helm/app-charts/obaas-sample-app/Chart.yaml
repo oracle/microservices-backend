@@ -10,4 +10,4 @@ maintainers:
     email: obaas_ww@oracle.com
     url: https://oracle.github.io/microservices-backend
 version: 0.2.0
-appVersion: "2.2.0"
+appVersion: "27.1.0"
