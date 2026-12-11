@@ -1,6 +1,6 @@
-# OBaaS 2.1.2 Installation Guide For AI Agents
+# OBaaS 27.1.0 Installation Guide For AI Agents
 
-This guide tells an AI agent how to plan, prepare, install, and verify Oracle Backend for Microservices and AI, commonly called OBaaS, version 2.1.2. In the product documentation, this version is the `next` documentation stream.
+This guide tells an AI agent how to plan, prepare, install, and verify Oracle Backend for Microservices and AI, commonly called OBaaS, version 27.1.0. In the product documentation, this version is the `next` documentation stream.
 
 ## Markdown Formatting
 
@@ -13,7 +13,7 @@ This guide tells an AI agent how to plan, prepare, install, and verify Oracle Ba
   - `docs-source/site/docs`
   - `helm/infra-charts`
 - Use `opentofu/README.md`, its examples, Terraform sources, templates, and `cfgmgt/apply.py` for OCI provisioning and generated Kubernetes configuration. Use `TEST-AGENT.md` for provisioning test coverage, evidence, and reporting.
-- Do not use documentation for the previous 2.0.0 version.
+- Do not use documentation for previous versioned 2.x releases.
 - Do not infer installation behavior from unrelated repository directories.
 - Treat the public docs entry point as the same content represented locally under `docs-source/site/docs/intro.md` and the setup pages under `docs-source/site/docs/setup/helm/`.
 - Treat Helm chart defaults and examples under `helm/infra-charts` as the source of truth for chart value names and installable optional components.
@@ -54,9 +54,9 @@ kubectl get nodes
 
 ### Kubernetes Cluster
 
-OBaaS 2.1.2 requires a CNCF-compliant Kubernetes cluster. The `next` prerequisites documentation states:
+OBaaS 27.1.0 requires a CNCF-compliant Kubernetes cluster. The `next` prerequisites documentation states:
 
-- Kubernetes 1.34 or later.
+- Kubernetes 1.36 or 1.37.
 - At least 3 worker nodes.
 - At least 2 OCPU and 32 GB memory per worker node.
 - A working storage provider with a storage class that supports `ReadWriteMany` persistent volumes.
@@ -225,7 +225,7 @@ cd helm/infra-charts/tools
 ./mirror-images.sh myregistry.example.com
 ```
 
-The image list for this version is available under `helm/infra-charts/tools/image_lists/k8s_images_2.1.2.txt`.
+The image list for this version is available under `helm/infra-charts/tools/image_lists/k8s_images_27.1.0.txt`.
 
 ## Planning The Installation
 
@@ -283,7 +283,7 @@ If the target version has been published and installing from the public Helm rep
 
 Use `opentofu/README.md` for initialization, planning, apply, and infrastructure cleanup. Select the mode in `TEST-AGENT.md` and record the state location and resource ownership before provisioning.
 
-Read the provisioning Kubernetes default from `opentofu/versions.tf` before each run (currently `1.36.4`), and record the planned and actual control-plane and worker versions. This provisioning default is separate from the documented Kubernetes minimum of 1.34. The CPU and GPU node pools in `opentofu/modules/kubernetes/main.tf` set `node_metadata.areLegacyImdsEndpointsDisabled` to `"true"`. Verify the setting in the plan and resulting worker-instance metadata; tooling on these workers must use IMDSv2.
+Read the provisioning Kubernetes default from `opentofu/versions.tf` before each run (currently `1.36.4`), and record the planned and actual control-plane and worker versions. This provisioning default is separate from the documented Kubernetes 1.36–1.37 supported range. The CPU and GPU node pools in `opentofu/modules/kubernetes/main.tf` set `node_metadata.areLegacyImdsEndpointsDisabled` to `"true"`. Verify the setting in the plan and resulting worker-instance metadata; tooling on these workers must use IMDSv2.
 
 With `k8s_run_cfgmgt=true` (the default), apply runs `cfgmgt/apply.py`, which applies the generated Kubernetes manifest and installs `obaas-prereqs` in `obaas-system` and `obaas` in the namespace returned by `app_name`. Verify these releases using the checks below before deploying workloads. Reapply reruns configuration management; use read-only health checks when validating an existing installation.
 
@@ -350,7 +350,7 @@ OBaaS uses two Helm charts.
 
 ### Choose And Layer Values Files
 
-Start from the closest example and add only the overrides needed for the environment. For an in-development version such as the current 2.1.2 work, use the local chart path:
+Start from the closest example and add only the overrides needed for the environment. For an in-development version such as the current 27.1.0 work, use the local chart path:
 
 ```bash
 helm upgrade --install <app-release> helm/infra-charts/obaas \
