@@ -11,9 +11,9 @@ maintainers:
     email: obaas_ww@oracle.com
     url: https://oracle.github.io/microservices-backend
 # This is the chart version.
-version: 0.1.3
+version: 0.2.0
 # This is the version number of the application being deployed.
-appVersion: "2.1.2"
+appVersion: "27.1.0"
 
 # SubCharts - Cluster-scoped singleton infrastructure
 dependencies:
