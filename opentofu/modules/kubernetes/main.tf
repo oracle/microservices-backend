@@ -119,6 +119,7 @@ resource "oci_containerengine_cluster" "default_cluster" {
 resource "oci_containerengine_addon" "oraoper_addon" {
   count                            = var.use_cluster_addons ? 1 : 0
   addon_name                       = "OracleDatabaseOperator"
+  version                          = "v2.2.0"
   cluster_id                       = oci_containerengine_cluster.default_cluster.id
   remove_addon_resources_on_delete = true
   lifecycle {
@@ -130,6 +131,7 @@ resource "oci_containerengine_addon" "certmgr_addon" {
   count                            = var.use_cluster_addons ? 1 : 0
   addon_name                       = "CertManager"
   cluster_id                       = oci_containerengine_cluster.default_cluster.id
+  version                          = "v1.21.3"
   remove_addon_resources_on_delete = true
   lifecycle {
     create_before_destroy = false
@@ -137,10 +139,13 @@ resource "oci_containerengine_addon" "certmgr_addon" {
 }
 
 resource "oci_containerengine_addon" "ingress_addon" {
+  depends_on = [oci_containerengine_addon.certmgr_addon]
+
   count                            = var.use_cluster_addons ? 1 : 0
   addon_name                       = "NativeIngressController"
   cluster_id                       = oci_containerengine_cluster.default_cluster.id
   remove_addon_resources_on_delete = true
+  version                          = "v1.4.7"
   configurations {
     key   = "compartmentId"
     value = var.compartment_id
