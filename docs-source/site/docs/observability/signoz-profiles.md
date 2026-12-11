@@ -3,7 +3,7 @@ title: SigNoz resource profiles
 sidebar_position: 6.1
 ---
 
-These SigNoz sizing overlays provide example configurations to size the bundled SigNoz chart. Use them as starting allocations for workload assessment. 
+These SigNoz sizing overlays provide example configurations to size the bundled SigNoz chart. Use them as starting allocations for workload assessment. The ingestion benchmarks will vary on the size of your application traces and spans.
 
 <table>
   <thead>
@@ -13,6 +13,8 @@ These SigNoz sizing overlays provide example configurations to size the bundled 
       <th scope="col">SigNoz collectors</th>
       <th scope="col">Metadata store</th>
       <th scope="col">Intended use</th>
+      <th scope="col">Sustained ingestion</th>
+      <th scope="col">Ingestion with 30% headroom</th>
     </tr>
   </thead>
   <tbody>
@@ -22,6 +24,8 @@ These SigNoz sizing overlays provide example configurations to size the bundled 
       <td>1</td>
       <td>SQLite by default; PostgreSQL optional</td>
       <td>Evaluation</td>
+      <td>4,000 spans/s and 2,000 logs/s (1.65 MB/s)</td>
+      <td>2,800 spans/s and 1,400 logs/s (1.15 MB/s)</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/oracle/microservices-datadriven/blob/main/helm/infra-charts/obaas/examples/values-signoz-medium.yaml">Medium</a></th>
@@ -29,6 +33,8 @@ These SigNoz sizing overlays provide example configurations to size the bundled 
       <td>1</td>
       <td>SQLite by default; PostgreSQL optional</td>
       <td>Custom deployment with larger vertical allocations</td>
+      <td>8,000 spans/s and 4,000 logs/s (3.27 MB/s)</td>
+      <td>5,600 spans/s and 2,800 logs/s (2.29 MB/s)</td>
     </tr>
     <tr>
       <th scope="row"><a href="https://github.com/oracle/microservices-datadriven/blob/main/helm/infra-charts/obaas/examples/values-signoz-distributed.yaml">Distributed</a></th>
@@ -36,6 +42,8 @@ These SigNoz sizing overlays provide example configurations to size the bundled 
       <td>3</td>
       <td>SQLite by default; PostgreSQL optional</td>
       <td>Adaptation of the upstream Community resource reference</td>
+      <td>Approx. 16,000 spans/s and 8,000 logs/s (about 6.54 MB/s)</td>
+      <td>11,200 spans/s and 5,600 logs/s (about 4.58 MB/s)</td>
     </tr>
   </tbody>
 </table>
@@ -43,8 +51,8 @@ These SigNoz sizing overlays provide example configurations to size the bundled 
 The distributed profile follows the component counts and CPU/memory allocations
 in [SigNoz Community resource planning](https://signoz.io/docs/setup/capacity-planning/community/resources-planning/).
 The example sets both requests and limits to the reference allocation for those
-components. Small and medium provide lower resource starting points for OBaaS;
-validate their suitability against your workload.
+components. See the [sizing guide](#sizing-guide) for how to apply the planning
+targets.
 
 ## Distributed availability and routing
 
@@ -78,8 +86,8 @@ Consider client-side gRPC balancing or a gRPC-aware proxy only after testing the
 client, discovery, connection churn and failure behavior. See
 [OpenTelemetry scaling guidance](https://opentelemetry.io/docs/collector/scaling/).
 
-The pinned SigNoz collector v0.144.10
-[span-metrics implementation](https://github.com/SigNoz/signoz-otel-collector/blob/v0.144.10/processor/signozspanmetricsprocessor/processor.go)
+The pinned SigNoz collector v0.166.0
+[span-metrics implementation](https://github.com/SigNoz/signoz-otel-collector/blob/v0.166.0/processor/signozspanmetricsprocessor/processor.go)
 aggregates individual spans in local maps, resets aggregates for delta export,
 and adds `signoz.collector.id` to dimensions. The bundled configuration selects
 `AGGREGATION_TEMPORALITY_DELTA` and retains that collector dimension. This source
@@ -179,6 +187,33 @@ cluster collector. Each cell shows **requests → limits**.
   </tbody>
 </table>
 
+## Sizing guide
+
+1. **Estimate sustained peak load.** Count spans, logs and metric points per
+   second for your expected peak, including background telemetry. Use span and
+   log rates to compare profiles and uncompressed OTLP payload bytes per second
+   as a secondary check. Payload size,
+   attribute cardinality, trace structure and query traffic can change the
+   resources needed at the same byte rate.
+2. **Choose a profile with headroom.** Start with the smallest profile whose
+   planning target covers your sustained peak. The planning targets use 70% of
+   the measured or estimated rates in the table. Check that each pod fits on
+   a worker with capacity for system and colocated workloads. Size disk
+   separately using the [storage and retention guidance](#storage-retention-and-buffering).
+3. **Validate under representative load.** Include bursts, background metrics
+   and concurrent queries. Run long enough to see whether exporter queues
+   stabilize under load and drain afterward. Compare the number of records
+   emitted, accepted and queryable to locate losses. Monitor collector CPU
+   throttling, ClickHouse CPU and merge activity, ingestion freshness and
+   query latency.
+
+The Distributed planning estimate assigns each of its two ClickHouse shards
+the Medium reference rate. It assumes balanced writes across shards, adequate
+collector capacity and a comparable workload. Shared queries, uneven routing
+and storage performance can reduce throughput. Verify the distribution of
+ingestion and queues across collectors and shards before relying on the
+estimated rate in production.
+
 ## Configuring your cluster
 
 Run from the repository root after preparing OBaaS prerequisites, database,
@@ -219,17 +254,21 @@ signoz:
     persistence:
       storageClass: <clickhouse-storage-class>
       size: <measured-capacity-per-instance>
-    zookeeper:
-      persistence:
-        storageClass: <zookeeper-storage-class>
+  zookeeper:
+    persistence:
+      storageClass: <zookeeper-storage-class>
   signoz:
     persistence:
       storageClass: <metadata-storage-class>
 ```
 
-Use measured compressed storage growth across telemetry and dependent tables,
-desired retention, shard distribution and replication to estimate capacity.
-Allow additional room for merges, diagnostics, delayed TTL cleanup and recovery.
+Estimate retained capacity by multiplying measured daily compressed ClickHouse
+growth by the retention period. Calculate this per signal when logs, traces and
+metrics have different retention periods. Include dependent tables and account
+for shard distribution and replication when sizing each volume. Measure growth
+with representative payloads because OTLP payload byte rates do not capture
+compression or storage overhead. Allow additional room for merges, diagnostics,
+delayed TTL cleanup and recovery.
 Separate PVCs on the same exhausted backing filesystem do not isolate failures.
 Shrinking PVCs is not a supported way to move down a size profile.
 

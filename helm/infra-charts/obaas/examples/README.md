@@ -2,11 +2,21 @@
 
 This directory contains example values files demonstrating different configuration scenarios for the OBaaS Helm chart.
 
+Draft SigNoz [small, medium and distributed resource profiles](https://oracle.github.io/microservices-backend/obaas/docs/observability/signoz-profiles)
+provide starting allocations and document topology, storage and validation
+boundaries. The optional [PostgreSQL metadata example](values-signoz-postgres.yaml)
+can be layered with any size profile; sizing profiles do not configure PostgreSQL.
+An optional [persistent collector queue example](https://oracle.github.io/microservices-backend/obaas/docs/observability/signoz-persistent-queue)
+adds a dedicated PVC for a single small/medium collector.
+Resource profiles add memory controls to every tier. The distributed profile
+provides shard capacity; it has no ClickHouse replica redundancy and requires
+per-pod ingestion checks.
+
 ## Available Examples
 
 ### 1. Default Configuration (`values-default.yaml`)
 
-Minimal configuration with no overrides. Envoy Gateway is enabled by default, deprecated ingress-nginx is disabled by default, and all enabled subcharts deploy to the release namespace.
+Minimal configuration with no overrides. Envoy Gateway is enabled by default, and all enabled subcharts deploy to the release namespace.
 
 **Use case:** Quick start, development, testing
 
@@ -15,32 +25,11 @@ Minimal configuration with no overrides. Envoy Gateway is enabled by default, de
 helm upgrade --install obaas . -f examples/values-default.yaml -n obaas --create-namespace
 ```
 
-### 2. Namespace and Scope Configuration (`values-namespace-override.yaml`)
+### 2. Multi-Tenant Setup (`values-tenant1.yaml`, `values-tenant2.yaml`)
 
-Shows how to preserve legacy ingress-nginx scope settings for explicit opt-in installs. All obaas components deploy to the release namespace (specified with `-n` flag).
-
-**Use case:** Controlling which namespaces components watch
-
-**Installation:**
-```bash
-# Option 1: Let Helm create the namespace
-helm upgrade --install obaas . -f examples/values-namespace-override.yaml -n obaas-platform --create-namespace
-
-# Option 2: Create the namespace first
-kubectl create namespace obaas-platform
-helm upgrade --install obaas . -f examples/values-namespace-override.yaml -n obaas-platform
-```
-
-### 3. Multi-Tenant Setup (`values-tenant1.yaml`, `values-tenant2.yaml`)
-
-Configure credentials for each tenant and preserve optional unique ingress-nginx settings for clusters that explicitly enable the deprecated Ingress API path.
+Configure credentials for each tenant and install each release in its own namespace.
 
 **Use case:** Multi-tenant deployments, namespace isolation, multiple independent OBaaS instances
-
-**When legacy ingress-nginx is enabled:**
-- Each ingress-nginx controller creates a cluster-scoped `IngressClass` resource
-- Multiple controllers must have unique IngressClass names to avoid conflicts
-- Each controller needs unique election IDs to prevent leader election issues
 
 **Installation:**
 ```bash
@@ -51,13 +40,7 @@ helm upgrade --install obaas-tenant1 . -n tenant1 -f examples/values-tenant1.yam
 helm upgrade --install obaas-tenant2 . -n tenant2 -f examples/values-tenant2.yaml --create-namespace
 ```
 
-**Important:** When explicitly enabling ingress-nginx, always ensure each tenant has:
-- Unique `controller.ingressClass` value
-- Unique `controller.ingressClassResource.name` value
-- Unique `controller.ingressClassResource.controllerValue`
-- Unique `controller.electionID`
-
-### 4. Existing ADB Configuration (`values-existing-adb.yaml`)
+### 3. Existing ADB Configuration (`values-existing-adb.yaml`)
 
 Configure OBaaS to use an existing OCI Autonomous Database (ADB-S) instead of deploying a database container.
 
@@ -85,7 +68,7 @@ helm upgrade --install obaas . \
   --set database.oci.ocid=<ADB_OCID>
 ```
 
-### 5. SIDB-FREE Database (`values-sidb-free.yaml`)
+### 4. SIDB-FREE Database (`values-sidb-free.yaml`)
 
 Example configuration for using Oracle Database Free as a container in the cluster. This is the default database type.
 
@@ -96,24 +79,7 @@ Example configuration for using Oracle Database Free as a container in the clust
 helm upgrade --install obaas . -f examples/values-sidb-free.yaml -n obaas --create-namespace
 ```
 
-SIDB-FREE and ADB-FREE persistent storage is enabled by default. The database
-PVC uses the cluster default StorageClass unless you select a storage class
-appropriate for a single-writer database volume:
-
-```yaml
-database:
-  persistence:
-    enabled: true
-    storageClass: "fast-ssd"
-    size: 250Gi
-```
-
-Set `database.persistence.enabled: false` only when ephemeral database data is
-acceptable. OBaaS deletes PVCs during
-Helm uninstall by default (`global.cleanupPVCs: true`). To retain the database
-PVC when the release is removed, set `global.cleanupPVCs: false`.
-
-### 6. SigNoz Existing Secret (`values-signoz-existing-secret.yaml`)
+### 5. SigNoz Existing Secret (`values-signoz-existing-secret.yaml`)
 
 Use a pre-existing Kubernetes secret for SigNoz admin authentication instead of auto-generating one.
 
@@ -131,10 +97,9 @@ kubectl create secret generic my-signoz-secret \
 helm upgrade --install obaas . -f examples/values-signoz-existing-secret.yaml -n obaas
 ```
 
-### 7. Kafka Enabled Configuration (`values-kafka.yaml`)
+### 6. Kafka Enabled Configuration (`values-kafka.yaml`)
 
-Create a Strimzi-managed Kafka cluster in the OBaaS release namespace, with full Kafka
-observability in SigNoz (the "Kafka Server Monitoring Dashboard") included by default.
+Create a Strimzi-managed Kafka cluster in the OBaaS release namespace.
 
 **Use case:** Kafka integration testing, CloudBank Helidon producer/consumer workloads, Kafka observability validation
 
@@ -151,10 +116,19 @@ helm upgrade --install obaas . \
   --create-namespace
 ```
 
+**Optional Kafka metrics in SigNoz:**
+```bash
+helm upgrade --install obaas . \
+  -f examples/values-kafka.yaml \
+  -f extensions/kafka-metrics.yaml \
+  -n obaas \
+  --create-namespace
+```
+
 With release name `obaas`, Kafka clients can use `obaas-kafka-cluster-kafka-bootstrap:9092`.
 The chart also creates the stable alias `kafka-bootstrap:9092`.
 
-### 8. Coherence Enabled Configuration (`values-coherence.yaml`)
+### 7. Coherence Enabled Configuration (`values-coherence.yaml`)
 
 Create a three-member Coherence cluster managed by the Coherence Operator in the OBaaS release namespace.
 
@@ -185,7 +159,7 @@ kubectl get pods -n obaas
 The example is ephemeral. Add `coherence.coherence.persistence` with a suitable
 StorageClass and volume size when durable Coherence data is required.
 
-### 9. Private Registry Configuration (`values-private-registry.yaml`)
+### 8. Private Registry Configuration (`values-private-registry.yaml`)
 
 Use a private container registry for all images with authentication.
 
@@ -205,6 +179,38 @@ kubectl create secret docker-registry myregistry-secret \
 **Installation:**
 ```bash
 helm upgrade --install obaas . -f examples/values-private-registry.yaml
+```
+
+### 9. SigNoz 0.142.1 Two-Stage Upgrade Profiles
+
+These historical profiles apply to the earlier OBaaS chart that bundled SigNoz
+0.142.1. For fresh installs, use the current chart defaults or a sizing profile.
+
+### 10. MicroTx Enterprise Edition ([`values-microtx-ee.yaml`](values-microtx-ee.yaml))
+
+Enables the Enterprise Edition coordinator, workflow server, and console with
+database-backed coordinator storage and a retained 10Gi workflow-file PVC.
+
+**Use case:** MicroTx Enterprise Edition deployments with durable transaction state
+and workflow files
+
+**Prerequisites:**
+
+1. Accept the Enterprise Edition image terms and create `ocr-secret` in the release namespace.
+2. Prepare database privileges and quota. The example defaults to shared OBaaS application credentials; configure a separate coordinator schema when running both the coordinator and workflow server.
+3. Select a suitable StorageClass or existing workflow-file claim. The example disables the namespace PVC cleanup hook to preserve retained files.
+
+See [MicroTx database storage](../../../../docs-source/site/docs/platform/otmm.md#coordinator-database-storage)
+for credentials, wallet configuration, and schema initialization.
+
+**Installation:**
+
+```bash
+# Run from helm/infra-charts/obaas; layer after your complete environment values.
+helm upgrade --install obaas . \
+  -n obaas --create-namespace \
+  -f <existing-obaas-values.yaml> \
+  -f examples/values-microtx-ee.yaml
 ```
 
 ## Customizing Examples
@@ -239,16 +245,12 @@ signoz:
 
 All obaas chart components deploy to the release namespace (specified with `-n` flag during install). There is no `global.namespace` override.
 
-**Component Scopes:**
-- **ingress-nginx** - Deprecated and disabled by default; when explicitly enabled, it watches only the release namespace (`scope.enabled: true`)
-
 ## Image Registry Override Details
 
 Each subchart has its own image configuration that must be explicitly set for private registries.
 
 ### Subcharts with Separate Registry Field
 These subcharts have a dedicated registry field (set to your registry URL):
-- **ingress-nginx**: `controller.image.registry` when deprecated ingress-nginx is explicitly enabled
 - **signoz**: `global.imageRegistry`
 - **apisix etcd**: `apisix.etcd.image.registry`
 

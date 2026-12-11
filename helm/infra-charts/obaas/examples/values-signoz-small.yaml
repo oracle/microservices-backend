@@ -1,0 +1,201 @@
+## Copyright (c) 2026, Oracle and/or its affiliates.
+## Licensed under the Universal Permissive License v1.0 as shown at http://oss.oracle.com/licenses/upl.
+#
+# Draft SigNoz small profile: Evaluation; one ClickHouse shard and one collector.
+# Starting allocations only: no certified ingestion rate or loss guarantee.
+# Fresh installations only. Review migration/recovery before applying to an
+# existing release; never use a profile to implicitly change stored-data topology.
+# Layer ONE profile after environment values. See
+# https://oracle.github.io/microservices-backend/obaas/docs/observability/signoz-profiles for usage, PostgreSQL
+# credentials, storage planning, and validation boundaries.
+
+signoz:
+  enabled: true
+  signoz:
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: "250m"
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    persistence:
+      enabled: true
+      size: 10Gi
+  clickhouse:
+    layout:
+      shardsCount: 1
+      replicasCount: 1
+    # Resources and PVC capacity are per ClickHouse instance. Storage sizes
+    # are illustrative; choose StorageClasses and capacities in a final overlay.
+    resources:
+      requests:
+        cpu: "2"
+        memory: 8Gi
+      limits:
+        cpu: "4"
+        memory: 16Gi
+    persistence:
+      enabled: true
+      size: 200Gi
+  keeper:
+    enabled: false
+  zookeeper:
+    enabled: true
+    replicaCount: 1
+    # MiB; leave room for JVM native memory and filesystem cache.
+    heapSize: 1024
+    resources:
+      requests:
+        cpu: "250m"
+        memory: 2Gi
+      limits:
+        cpu: "1"
+        memory: 4Gi
+    persistence:
+      enabled: true
+      size: 20Gi
+  altinity-clickhouse-operator:
+    operator:
+      resources:
+        requests:
+          cpu: "100m"
+          memory: 256Mi
+        limits:
+          cpu: "500m"
+          memory: 512Mi
+    metrics:
+      resources:
+        requests:
+          cpu: "100m"
+          memory: 128Mi
+        limits:
+          cpu: "500m"
+          memory: 256Mi
+    configs:
+      configdFiles:
+        # Retention for ClickHouse system logs.
+        99-obaas-diagnostic-ttl.xml: |
+          <yandex>
+            <zookeeper_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></zookeeper_log>
+            <query_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></query_log>
+            <part_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></part_log>
+            <trace_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></trace_log>
+            <asynchronous_insert_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></asynchronous_insert_log>
+            <asynchronous_metric_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></asynchronous_metric_log>
+            <metric_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></metric_log>
+            <query_thread_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></query_thread_log>
+            <query_views_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></query_views_log>
+            <processors_profile_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></processors_profile_log>
+            <session_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></session_log>
+            <blob_storage_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></blob_storage_log>
+            <backup_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 3 day</engine></backup_log>
+            <crash_log><engine>Engine = MergeTree PARTITION BY event_date ORDER BY event_time TTL event_date + interval 7 day</engine></crash_log>
+          </yandex>
+  telemetryStoreMigrator:
+    # Keep the bundled chart's replication behavior; this is its current value
+    # name, rather than schemaMigrator from older upstream examples.
+    enableReplication: true
+    resources:
+      requests:
+        cpu: "250m"
+        memory: 512Mi
+      limits:
+        cpu: "2"
+        memory: 2Gi
+  otelCollector:
+    replicaCount: 1
+    autoscaling:
+      enabled: false
+    resources:
+      requests:
+        cpu: "250m"
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+    env:
+      - name: GOMEMLIMIT
+        value: "1200MiB"
+    config:
+      processors:
+        memory_limiter:
+          check_interval: 1s
+          limit_mib: 1536
+          spike_limit_mib: 256
+        batch:
+          send_batch_size: 2048
+          send_batch_max_size: 4096
+          timeout: 1s
+        batch/meter:
+          send_batch_size: 2048
+          send_batch_max_size: 4096
+          timeout: 1s
+      # Preserve inherited receivers/exporters and add the limiter first.
+      # Queues/retries remain inherited and are NOT persistent storage.
+      service:
+        pipelines:
+          traces:
+            processors: [memory_limiter, signozspanmetrics/delta, signozspanmapper, signozllmpricing, filter/drop_stale, batch]
+          metrics:
+            processors: [memory_limiter, batch]
+          logs:
+            processors: [memory_limiter, batch]
+          metrics/meter:
+            processors: [memory_limiter, batch/meter]
+
+k8s-infra:
+  # Presets prepend metadata enrichment ahead of memory_limiter. Preserve those
+  # processors; see the profile guide for ordering and custom-pipeline caveats.
+  otelAgent:
+    additionalEnvs:
+      GOMEMLIMIT: 300MiB
+    config:
+      processors:
+        memory_limiter:
+          check_interval: 1s
+          limit_mib: 384
+          spike_limit_mib: 64
+      service:
+        pipelines:
+          traces:
+            processors: [memory_limiter, batch]
+          metrics:
+            processors: [memory_limiter, batch]
+          logs:
+            processors: [memory_limiter, batch]
+    # Per scheduled worker node, in addition to the central components above.
+    resources:
+      requests:
+        cpu: "100m"
+        memory: 256Mi
+      limits:
+        cpu: "500m"
+        memory: 512Mi
+  otelDeployment:
+    additionalEnvs:
+      GOMEMLIMIT: 600MiB
+    config:
+      processors:
+        memory_limiter:
+          check_interval: 1s
+          limit_mib: 768
+          spike_limit_mib: 128
+      service:
+        pipelines:
+          metrics/internal:
+            processors: [memory_limiter, batch]
+          metrics/scraper:
+            processors: [memory_limiter, batch]
+          logs:
+            processors: [memory_limiter, batch]
+    replicaCount: 1
+    # Singleton cluster-wide collection; do not scale pull receivers blindly.
+    resources:
+      requests:
+        cpu: "250m"
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi

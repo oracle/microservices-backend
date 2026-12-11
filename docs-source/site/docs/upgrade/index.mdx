@@ -9,14 +9,6 @@ Upgrade OBaaS 2.0.0 or later to {OBAAS_VERSION} in this order:
 prepare values → update prerequisite CRDs → upgrade prerequisites → update
 Envoy CRDs → upgrade the application.
 
-:::warning[Observability data]
-The two-step procedure below is for installations where data loss is acceptable.
-It does not create backups or intentionally erase data. For backup and preservation,
-follow [SigNoZ's ClickHouse upgrade guidance](https://signoz.io/docs/operate/migration/upgrade-0-131/)
-and validate your recovery point first. Do not use `destructive-replace` for this
-in-place upgrade or downgrade ClickHouse against upgraded data volumes.
-:::
-
 ## 1. Prepare charts and values
 
 Run the commands from the repository root with chart dependencies prepared.
@@ -65,35 +57,28 @@ kubectl wait --for=condition=Established --timeout=5m \
 
 ### Oracle Database Operator
 
-:::warning[Older release-managed CRDs]
-Inspect `helm get manifest <prereqs-release> -n <platform-system-namespace>`.
-If it contains Oracle CRDs, back up their definitions and resources, then use a
-transition chart to add `helm.sh/resource-policy: keep` to the old CRD templates.
-Verify retention in the saved release manifest before upgrading. Annotating only
-the live CRDs is insufficient. Follow `CRD-MIGRATION.md` in the operator archive
-below. Recreating a deleted CRD does not restore its custom resources.
-:::
-
-Extract the target CRDs and replace the bundled namespace with the namespace
-hosting the operator and its certificate:
+Set `OBAAS_OPERATOR_NAMESPACE` to the namespace that hosts the operator webhook
+and its certificate, such as `obaas-system`. Run this before upgrading the
+prerequisites chart.
 
 ```bash
+export OBAAS_OPERATOR_NAMESPACE='<platform-system-namespace>'
 OBAAS_CRD_WORKDIR=$(mktemp -d)
+
 tar -xzf helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz \
   -C "$OBAAS_CRD_WORKDIR" \
-  oracle-database-operator/crds oracle-database-operator/CRD-MIGRATION.md
-
-# Replace the bundled namespace with the actual operator namespace.
-for crd_file in "$OBAAS_CRD_WORKDIR"/oracle-database-operator/crds/*.yaml; do
-  sed 's/oracle-database-operator-system/<platform-system-namespace>/g' \
-    "$crd_file" > "$crd_file.tmp"
-  mv "$crd_file.tmp" "$crd_file"
-done
-
+  oracle-database-operator/crds oracle-database-operator/CRD-MIGRATION.md &&
+sed "s/oracle-database-operator-system/$OBAAS_OPERATOR_NAMESPACE/g" \
+  "$OBAAS_CRD_WORKDIR"/oracle-database-operator/crds/*.yaml \
+  > "$OBAAS_CRD_WORKDIR/crds.yaml" &&
+kubectl annotate --local --overwrite \
+  -f "$OBAAS_CRD_WORKDIR/crds.yaml" \
+  helm.sh/resource-policy=keep -o yaml \
+  > "$OBAAS_CRD_WORKDIR/crds-keep.yaml" &&
 kubectl apply --server-side --field-manager=helm \
-  -f "$OBAAS_CRD_WORKDIR/oracle-database-operator/crds"
+  -f "$OBAAS_CRD_WORKDIR/crds-keep.yaml" &&
 kubectl wait --for=condition=Established --timeout=5m \
-  -f "$OBAAS_CRD_WORKDIR/oracle-database-operator/crds"
+  -f "$OBAAS_CRD_WORKDIR/crds-keep.yaml"
 ```
 
 ## 3. Upgrade prerequisites
@@ -125,66 +110,10 @@ with that owner and keep `gateway-helm.crds.enabled=false`.
 
 ## 5. Upgrade the application
 
-### Upgrade SigNoZ and ClickHouse in two steps
+For a release that already runs SigNoz, follow the
+[SigNoz upgrade guide](../observability/upgrade/index.md).
 
-Skip the first pass if ClickHouse already runs `25.12.5`. If SigNoZ is disabled,
-use the normal Helm upgrade at the end of this section.
-
-**First pass: upgrade ClickHouse with migration and dashboard reconciliation disabled.** The migration is a
-`pre-upgrade` hook, so it otherwise runs against the old ClickHouse server.
-Keep the current SigNoZ and collector tags; these example tags match OBaaS 2.1.0:
-
-```bash
-helm upgrade <app-release> helm/infra-charts/obaas \
-  -n <application-namespace> \
-  -f <customer-values-file> \
-  --set signoz.telemetryStoreMigrator.enabled=false \
-  --set signoz.setup.enabled=false \
-  --set signoz.clickhouse.image.tag=25.12.5 \
-  --set signoz.signoz.image.tag=v0.113.0 \
-  --set signoz.otelCollector.image.tag=v0.144.1 \
-  --wait --timeout 30m
-```
-
-Use your currently running tags for other starting versions. This pass also
-applies other application-chart changes. Keep the same complete values file,
-release, and namespace for both passes.
-
-`signoz.setup.enabled=false` skips the OBaaS setup hook, including dashboard
-reconciliation. The current hook uses the V2 dashboard API, which the retained
-older SigNoZ version does not support. Keep it disabled only for the first pass;
-other Helm hooks remain enabled.
-
-Verify ClickHouse is healthy and the running server reports `25.12.5` before
-continuing (configure client authentication if required):
-
-```bash
-kubectl get pods -n <application-namespace> \
-  -l clickhouse.altinity.com/chi=<app-release>-clickhouse
-kubectl exec -n <application-namespace> <clickhouse-pod> -c clickhouse -- \
-  clickhouse-client --query 'SELECT version()'
-```
-
-**Second pass: upgrade SigNoZ and the collector with migration enabled.**
-
-```bash
-helm upgrade <app-release> helm/infra-charts/obaas \
-  -n <application-namespace> \
-  -f <customer-values-file> \
-  --set signoz.telemetryStoreMigrator.enabled=true \
-  --set signoz.setup.enabled=true \
-  --set signoz.telemetryStoreMigrator.upgradeHelmHooks=true \
-  --set signoz.clickhouse.image.tag=25.12.5 \
-  --set signoz.signoz.image.tag=v0.142.1 \
-  --set signoz.otelCollector.image.tag=v0.144.10 \
-  --wait --timeout 30m
-```
-
-Do not leave the migrator or setup hook disabled. The second pass re-enables
-dashboard reconciliation against the upgraded SigNoZ API. Setting only `upgradeHelmHooks=false` still
-runs a migration Job and does not provide this ordering.
-
-**Without SigNoZ**, use:
+For an existing OBaaS release with SigNoz disabled, use:
 
 ```bash
 helm upgrade <app-release> helm/infra-charts/obaas \

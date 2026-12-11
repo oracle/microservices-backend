@@ -1,155 +1,125 @@
 ---
-title: Custom dashboards
+title: Custom dashboards and alerts
 sidebar_position: 5.5
 ---
 
-Use the `helm/app-charts/signoz-dashboards` sample chart to install your own
-dashboards into SigNoz and repeat the import with Helm upgrades. Keep your JSON
-dashboard definitions with the chart in your application's source control.
-Install it as a separate Helm release from the OBaaS platform release.
+Import custom dashboards and alert rules when you install or upgrade OBaaS.
+You can also import them into an existing SigNoz instance with a separate Helm
+release.
 
-## Prerequisites
+## Prepare your definitions
 
-- A healthy OBaaS SigNoz instance, including its ClickHouse connection.
-- Helm and `kubectl` configured for the target cluster.
-- The namespace and Helm release name of your OBaaS instance.
-- An existing SigNoz credential Secret containing `email` and `password`.
+Export each dashboard as JSON from SigNoz. For native alert rules, use
+`helm/app-charts/signoz-dashboards/alerts/example.json` in the OBaaS repository
+as a starting point. The importer also accepts a `schemaVersion: 1` inventory
+containing an `alerts` array. See the chart's
+`scripts/import-dashboards.py` for supported inventory settings.
 
-Install the dashboard chart in the same namespace as OBaaS. The default credential
-Secret is `signoz-authn`; use the Secret configured for your instance if it has a
-different name. See [Access SigNoz](./access.md) for connection and credential
-instructions.
+Use unique dashboard titles and alert names. Review selectors, thresholds,
+and enabled settings before importing. Create referenced notification channels
+or configure a routing policy and set `notificationSettings.usePolicy: true`
+on the rule.
 
-## Add your dashboard files
+## Import with OBaaS
 
-1. Export each custom dashboard as JSON from SigNoz.
-2. Place each file directly in `helm/app-charts/signoz-dashboards/dashboards/`.
-3. Remove `sample-application.json` when replacing the empty sample dashboard.
-4. Give each dashboard a unique, application-specific title.
+Save custom definitions under `signoz-dashboards.dashboards` and
+`signoz-dashboards.alerts` in a Helm values file. Each map key is a filename
+stem. Each value is the complete export or rule as a YAML object or JSON
+string. Provide at least one dashboard or alert.
 
-The chart includes only `dashboards/*.json`; it does not include subdirectories.
-Each JSON file becomes a ConfigMap. For example, `orders.json` creates the
-ConfigMap `orders`. Names are normalized when needed and shortened to at most
-63 characters, with a hash suffix to distinguish changed names. Use distinct
-filenames across dashboard releases in the same namespace because ConfigMap
-names are based on filenames rather than Helm release names.
-
-Each JSON file must fit within Kubernetes' 1 MiB ConfigMap data limit. The complete
-chart must also fit within Helm's release storage limits; splitting files into
-individual ConfigMaps does not remove the aggregate limit.
-
-### Dashboard formats
-
-The importer detects the dashboard API supported by the deployed SigNoz instance:
-
-- Older instances, including OBaaS 2.1.0's SigNoz, use the V1 dashboard API and
-  JSON exports with `version: "v4"` or `"v5"`. The dashboard title is `title`.
-- Newer instances use the V2 API and Perses exports with `schemaVersion: "v6"`.
-  The dashboard title is `spec.display.name`.
-
-Use V1 exports when the same definitions need to run on both older and newer
-instances. Newer SigNoz can convert V1 payloads submitted to its V2 create
-endpoint. This compatibility is transitional; for future SigNoz upgrades,
-re-export dashboards in the supported format. V2 files cannot be imported into a
-V1 instance and are rejected before any dashboards are deleted.
-
-## Configure the chart
-
-Create a values file, for example `my-dashboards-values.yaml`, containing the
-OBaaS release name and credential Secret reference:
+For example, save this as `custom-signoz.yaml`:
 
 ```yaml
-signoz:
-  releaseName: obaas
-  auth:
-    existingSecret: signoz-authn
+signoz-dashboards:
+  enabled: true
+  dashboards:
+    overview:
+      version: v5
+      title: Application Overview
+      description: Dashboard provisioned through Helm values.
+      tags: []
+      variables: {}
+      layout: []
+      panelMap: {}
+      widgets: []
 ```
 
-Replace `obaas` with your actual OBaaS platform release name, not the release name
-you will use for the dashboard chart. Keep passwords out of the values file.
-
-The Job runs a Python standard-library importer on
-`container-registry.oracle.com/os/oraclelinux:9`. It waits for SigNoz, discovers
-the organization through `/api/v2/sessions/context` using the credential Secret's
-`email`, logs in, and imports dashboards through the detected dashboard API.
-
-If the Secret contains a non-empty `orgID` key, that value takes precedence over
-discovery. Accounts belonging to multiple organizations must supply this key to
-select an organization explicitly. The Secret must contain `email` and `password`
-in either case.
-
-For private registries, configure `image.repository`, `image.tag`, and
-`imagePullSecrets`. Replacement images must provide Python 3 and its standard
-library. No runtime package installation is needed.
-
-## Install and update dashboards
-
-Run from the repository root. Use the same values file for rendering and installing:
+Layer the values file after your normal OBaaS values. You can also pass
+additional JSON files at install time with `--set-file`:
 
 ```bash
-helm lint helm/app-charts/signoz-dashboards \
-  -f my-dashboards-values.yaml
-
-helm template my-dashboards helm/app-charts/signoz-dashboards \
-  -n <application-namespace> -f my-dashboards-values.yaml \
-  > /tmp/my-dashboards-rendered.yaml
-
-helm upgrade --install my-dashboards helm/app-charts/signoz-dashboards \
-  -n <application-namespace> -f my-dashboards-values.yaml \
+helm upgrade --install <app-release> helm/infra-charts/obaas \
+  --namespace <application-namespace> \
+  -f <obaas-values-file> \
+  -f custom-signoz.yaml \
+  --set-file 'signoz-dashboards.alerts.restarts=./restarts.json' \
   --timeout 15m
 ```
 
-The ConfigMaps are ordinary Helm resources. A `post-install,post-upgrade` hook Job
-imports them after they are created or updated. Helm waits for the Job and reports
-an error if it fails. Successful and failed Jobs remain available for inspection;
-the next install or upgrade replaces the previous hook Job.
+Use `--set signoz-dashboards.enabled=true` if you pass all definitions on
+the command line. Use `--set-json` to pass a complete JSON object inline or
+`--set-string 'signoz-dashboards.dashboards.overview.title=Production Overview'`
+to override a field in a dashboard supplied as an object.
 
-To apply dashboard changes, edit or replace the JSON files and run the same
-`helm upgrade --install` command again. This upgrades the dashboard release; it
-does not upgrade the OBaaS platform or replace the SigNoz installation.
+OBaaS must have SigNoz enabled. The custom import Job uses the release's SigNoz
+Service and credential Secret. It runs after the built-in SigNoz setup Job.
+The dependency's sample files are excluded by default.
 
-## Replacement and removal behavior
+## Import with a separate Helm release
 
-On every install or upgrade, the importer deletes all existing dashboards whose
-titles exactly match the bundled titles, then creates dashboards from the JSON
-files. Other titles are preserved. Local JSON and duplicate titles are checked
-before deletion, but creation can still fail server-side if a payload is invalid.
-Replacement is not transactional; fix any failed import and rerun the upgrade.
+Use the standalone chart to import definitions independently of an OBaaS
+upgrade. Install it in the same namespace as OBaaS. Point it at the platform
+release and a SigNoz credential Secret containing `email` and `password`.
+Drop the `signoz-dashboards` prefix from the dashboard and alert values for
+a standalone install.
 
-:::important
-A title match replaces the dashboard regardless of who created it. Avoid titles
-used by [OBaaS system dashboards](./dashboards.md) or other users. Replacement
-creates new dashboard IDs, which can break links, and overwrites UI edits to the
-matching dashboards.
-:::
-
-If you remove a JSON file and upgrade the chart, Helm removes its ConfigMap, but
-the dashboard remains in SigNoz. **Delete that dashboard manually in the SigNoz
-UI when you no longer need it.** Changing a dashboard's title also leaves the old
-dashboard for manual cleanup.
-
-Uninstalling the dashboard chart removes its ConfigMaps but leaves the imported
-dashboards in SigNoz. The retained hook Job can be deleted separately:
+For example, run from the repository root:
 
 ```bash
-helm uninstall my-dashboards -n <application-namespace>
-kubectl delete job my-dashboards-signoz-setup -n <application-namespace> \
-  --ignore-not-found
+helm upgrade --install my-dashboards helm/app-charts/signoz-dashboards \
+  --namespace <application-namespace> \
+  --set signoz.releaseName=<app-release> \
+  --set signoz.auth.existingSecret=signoz-authn \
+  --set includeBundled=false \
+  --set-file 'dashboards.overview=./overview.json' \
+  --set-file 'alerts.restarts=./restarts.json' \
+  --timeout 15m
 ```
 
-## Verify and troubleshoot
+The standalone chart can also import JSON files placed directly in its
+`dashboards/` and `alerts/` directories. Omit `--set includeBundled=false`
+to include those files.
+
+## Verify and update imports
+
+Open SigNoz and confirm the imported dashboards and alerts appear. See
+[Access SigNoz](./access.md) for connection instructions. Review alert
+settings and test notification routing before enabling alerts.
+
+After changing your definitions, rerun the same Helm command with the complete
+set of desired definitions. Imports update dashboards and alerts managed by
+that Helm release in place. Dashboard IDs and URLs are preserved.
+
+To adopt an existing dashboard, set `signoz-dashboards.dashboardAdopt` to a map
+from its exact title to the SigNoz ID shown in its dashboard URL. Use
+`dashboardAdopt` with the standalone chart. Remove the entry after a successful
+adoption.
+
+When editing or adopting a dashboard, use the current export format from your
+target SigNoz instance. If SigNoz converted an older export when creating a
+dashboard, the importer skips repeat imports of that definition while it remains
+unchanged.
+
+Removing a definition or uninstalling the release leaves the imported item
+in SigNoz. Delete unwanted items in SigNoz.
+
+If an import fails, check the Helm release and the Job logs. For an import
+through OBaaS:
 
 ```bash
-helm status my-dashboards -n <application-namespace>
-kubectl get jobs -n <application-namespace> \
-  -l app.kubernetes.io/instance=my-dashboards
-kubectl logs -n <application-namespace> job/my-dashboards-signoz-setup \
-  -c signoz-setup
+helm status <app-release> -n <application-namespace>
+kubectl logs -n <application-namespace> job/<app-release>-signoz-custom-import
 ```
 
-Open SigNoz and confirm your dashboard titles appear. If the Job does not start,
-inspect its pod events and the `signoz-setup` container logs. Check image pulls,
-SigNoz and ClickHouse health, the service URL, the credential Secret, and any
-explicit `orgID` selection. HTTP 400 during
-creation indicates the exported JSON needs checking against the deployed schema;
-HTTP 401 or 403 indicates a credential or permission problem.
+For a separate Helm release, use its release name and the
+`<release-name>-signoz-setup` Job.

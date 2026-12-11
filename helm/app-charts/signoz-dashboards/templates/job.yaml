@@ -1,0 +1,14 @@
+{{- if not .Values.job.renderFromParent -}}
+{{- $pullSecrets := "" -}}
+{{- with .Values.imagePullSecrets -}}
+  {{- $pullSecrets = printf "imagePullSecrets:\n%s" (toYaml .) -}}
+{{- end -}}
+{{- include "signoz-dashboards.job" (dict
+  "context" .
+  "name" (include "signoz-dashboards.jobName" .)
+  "weight" 20
+  "url" (include "signoz-dashboards.url" .)
+  "secretName" (required "signoz.auth.existingSecret is required" .Values.signoz.auth.existingSecret)
+  "imagePullSecrets" $pullSecrets
+) -}}
+{{- end -}}
