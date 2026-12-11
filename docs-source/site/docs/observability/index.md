@@ -76,8 +76,8 @@ Oracle Backend for Microservices and AI ships with a fully integrated observabil
       <td>Configure Online and Cold Storage</td>
     </tr>
     <tr>
-      <th scope="row"><a href="./upgrade/index">Upgrade SigNoZ in place</a></th>
-      <td>Upgrade SigNoZ in place during an optional OBaaS 2.1.2 patch release</td>
+      <th scope="row"><a href="./upgrade/">Upgrade SigNoZ</a></th>
+      <td>Prepare an existing SigNoZ installation for an OBaaS 27.1.0 upgrade</td>
     </tr>
   </tbody>
 </table>
