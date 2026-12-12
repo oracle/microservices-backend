@@ -3,7 +3,7 @@ title: Dependent Helm Chart References
 sidebar_position: 4
 ---
 
-OBaaS 2.1.1 uses the dependent charts listed below. Each link is pinned to the
+OBaaS 27.1.0 uses the dependent charts listed below. Each link is pinned to the
 chart release bundled with this OBaaS release and opens the upstream chart's
 rendered README or values file. Use these references when customizing a
 component; do not copy the complete dependency values into OBaaS documentation.
@@ -32,15 +32,15 @@ component; do not copy the complete dependency values into OBaaS documentation.
     </tr>
     <tr>
       <th scope="row"><code>cert-manager</code></th>
-      <td>v1.21.1</td>
-      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.1/deploy/charts/cert-manager/README.template.md" target="_blank" rel="noopener noreferrer">README template</a></td>
-      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.1/deploy/charts/cert-manager/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>v1.21.2</td>
+      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.2/deploy/charts/cert-manager/README.template.md" target="_blank" rel="noopener noreferrer">README template</a></td>
+      <td><a href="https://github.com/cert-manager/cert-manager/blob/v1.21.2/deploy/charts/cert-manager/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>coherence-operator</code></th>
-      <td>3.5.17</td>
-      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.5.17/helm-charts/coherence-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.5.17/helm-charts/coherence-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>3.6.0</td>
+      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.6.0/helm-charts/coherence-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.6.0/helm-charts/coherence-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>external-secrets</code></th>
@@ -86,9 +86,9 @@ component; do not copy the complete dependency values into OBaaS documentation.
     </tr>
     <tr>
       <th scope="row"><code>strimzi-kafka-operator</code></th>
-      <td>1.1.0</td>
-      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.1.0/packaging/helm-charts/helm3/strimzi-kafka-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.1.0/packaging/helm-charts/helm3/strimzi-kafka-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>1.2.0</td>
+      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.2.0/packaging/helm-charts/helm3/strimzi-kafka-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/strimzi/strimzi-kafka-operator/blob/1.2.0/packaging/helm-charts/helm3/strimzi-kafka-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
   </tbody>
 </table>

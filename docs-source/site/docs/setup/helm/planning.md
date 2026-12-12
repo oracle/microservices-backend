@@ -70,7 +70,7 @@ gateway-helm:
 
 Set `gateway-helm.enabled: false` when using another cluster access path, such as OCI Native Ingress, or when using port forwarding for evaluation.
 
-If your existing release relies on the bundled ingress-nginx controller, migrate and verify external access before upgrading to OBaaS 2.1.2. Remove the `ingress-nginx` settings from your release values when preparing the upgrade.
+If your existing release relies on the bundled ingress-nginx controller, migrate and verify external access before upgrading to OBaaS 27.1.0. Remove the `ingress-nginx` settings from your release values when preparing the upgrade.
 
 ## Choose components
 
@@ -104,7 +104,7 @@ Note that most components also have additional configuration, and some have opti
 
 ## Plan any customizations
 
-The OBaaS Helm charts include most components by depending on those components' public Helm charts. This means that any customization option provided in those charts is available for your use. See the [version-pinned dependent Helm chart references](./chart-references.md) for the README and complete values file for each dependency bundled with OBaaS 2.1.1.
+The OBaaS Helm charts include most components by depending on those components' public Helm charts. This means that any customization option provided in those charts is available for your use. See the [version-pinned dependent Helm chart references](./chart-references.md) for the README and complete values file for each dependency bundled with OBaaS 27.1.0.
 
 For example, the [APISIX Helm chart README](https://github.com/apache/apisix-helm-chart/blob/apisix-2.17.0/charts/apisix/README.md) and [values.yaml](https://github.com/apache/apisix-helm-chart/blob/apisix-2.17.0/charts/apisix/values.yaml) provide the configuration options for the APISIX version bundled with this release.
 

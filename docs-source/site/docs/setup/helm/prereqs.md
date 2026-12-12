@@ -21,7 +21,7 @@ A CNCF-compliant Kubernetes cluster with the following specifications:
 
 **Cluster version:**
 
-- Kubernetes 1.34+
+- Kubernetes 1.36 or 1.37
 
 **Infrastructure requirements:**
 

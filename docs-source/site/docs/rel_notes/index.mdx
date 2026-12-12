@@ -3,7 +3,7 @@ title: Release Notes
 sidebar_position: 0
 ---
 
-export const OBAAS_VERSION = '2.1.2';
+export const OBAAS_VERSION = '27.1.0';
 
 ## Release Notes for Oracle Backend for Microservices and AI (OBaaS)
 
@@ -29,15 +29,15 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
   <tbody>
     <tr>
       <th scope="row"><code>obaas-prereqs</code></th>
-      <td>0.1.1</td>
+      <td>0.2.0</td>
       <td>{OBAAS_VERSION}</td>
-      <td>1.34 or later</td>
+      <td>1.36–1.37</td>
     </tr>
     <tr>
       <th scope="row"><code>obaas</code></th>
-      <td>0.1.1</td>
+      <td>0.2.0</td>
       <td>{OBAAS_VERSION}</td>
-      <td>1.34 or later</td>
+      <td>1.36–1.37</td>
     </tr>
   </tbody>
 </table>
@@ -46,28 +46,23 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 >
 > The OBaaS chart bundles SigNoz v0.153.0 with ClickHouse Keeper as the default coordination store. The in-place migration for existing SigNoz installations is deferred.
 
-### Additions in this Release
+### Additions and updates in this release
 
-* Envoy Gateway is added and enabled by default to provide external access to the cluster, implementing the new Kubernetes Gateway API.
-* OpenTelemetry Operator is added to provide auto-instrumentation for Java applications.
-* Spring Config Server is added to provide centralized configuration for Spring Boot applications.
-* NetworkPolicy resources are added to the OBaaS application chart to define namespace-scoped network isolation rules.
-* `ADB-FREE` is added as a supported `database.type` value alongside `SIDB-FREE`, `ADB-S`, and `OTHER`.
-* Kafka cluster resources can be enabled in the OBaaS application chart and are reconciled by Strimzi from the prerequisite chart.
-* AI Optimizer is available as an optional component through the `ai-optimizer` subchart.
-* APISIX custom plugins can be supplied through `extraConfigMaps` and `apisix.apisix.customPlugins`.
-* Fresh installs use SigNoz v0.153.0 from Helm chart 1.0.1.
+* Kubernetes 1.36 and 1.37 are supported by the OBaaS charts.
+* The Oracle Database Operator chart is refreshed to chart version 0.2.0 and operator version 2.2.0, with strict values validation, namespace overrides, a dedicated ServiceAccount, release-specific cluster RBAC, and release-specific webhook names.
+* APISIX service discovery uses direct endpoints for all three Eureka replicas and increased registry timeouts. Eureka keeps Jetty connections open longer than the APISIX/OpenResty pooled connection lifetime to avoid stale keepalive connections.
+* The APISIX pod automatically registers the required OpenTelemetry plugin metadata.
+* Fresh installations use SigNoz v0.153.0 from Helm chart 1.0.1 and ClickHouse Keeper as the default coordination store.
 
-### Deprecations in this Release 
+### Deprecations in this release
 
 Components that are deprecated in this release may be removed in a future release.
 
 * Coherence Operator is deprecated in this release.
 
-### Replacements/changes/updates in this Release
+### Replacements and removals in this release
 
-* The OBaaS chart removes the bundled ingress-nginx controller. If your release uses it, [migrate external access before upgrading](../setup/helm/planning.md#choose-cluster-access-option).
-* Conductor-OSS is replaced with Oracle Transaction Manager For Microservices (MicroTx) Workflow (based on Conductor-OSS)
+* The OBaaS chart removes the bundled ingress-nginx controller, APISIX Ingress, and controller dashboard. If your release uses ingress-nginx, [migrate external access before upgrading](../setup/helm/planning.md#choose-cluster-access-option).
 
 ### OBaaS Helm Charts - Complete Image List
 
@@ -82,205 +77,51 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     </tr>
   </thead>
   <tbody>
-    <tr>
-      <th scope="row">Alpine Kubernetes Tools</th>
-      <td><code>docker.io/alpine/k8s</code></td>
-      <td>1.36.2</td>
-    </tr>
-    <tr>
-      <th scope="row">Apache APISIX</th>
-      <td><code>docker.io/apache/apisix</code></td>
-      <td>3.18.0-ubuntu</td>
-    </tr>
-    <tr>
-      <th scope="row">BusyBox</th>
-      <td><code>docker.io/busybox</code></td>
-      <td>1.37</td>
-    </tr>
-    <tr>
-      <th scope="row">Cert Manager (CA Injector)</th>
-      <td><code>quay.io/jetstack/cert-manager-cainjector</code></td>
-      <td>v1.21.1</td>
-    </tr>
-    <tr>
-      <th scope="row">Cert Manager (Controller)</th>
-      <td><code>quay.io/jetstack/cert-manager-controller</code></td>
-      <td>v1.21.1</td>
-    </tr>
-    <tr>
-      <th scope="row">Cert Manager (Startup API Check)</th>
-      <td><code>quay.io/jetstack/cert-manager-startupapicheck</code></td>
-      <td>v1.21.1</td>
-    </tr>
-    <tr>
-      <th scope="row">Cert Manager (Webhook)</th>
-      <td><code>quay.io/jetstack/cert-manager-webhook</code></td>
-      <td>v1.21.1</td>
-    </tr>
-    <tr>
-      <th scope="row">ClickHouse Metrics Exporter</th>
-      <td><code>docker.io/altinity/metrics-exporter</code></td>
-      <td>0.27.4</td>
-    </tr>
-    <tr>
-      <th scope="row">ClickHouse Operator</th>
-      <td><code>docker.io/altinity/clickhouse-operator</code></td>
-      <td>0.27.4</td>
-    </tr>
-    <tr>
-      <th scope="row">ClickHouse Server</th>
-      <td><code>docker.io/clickhouse/clickhouse-server</code></td>
-      <td>25.12.5</td>
-    </tr>
-    <tr>
-      <th scope="row">Coherence CE</th>
-      <td><code>container-registry.oracle.com/middleware/coherence-ce</code></td>
-      <td>22.06.13</td>
-    </tr>
-    <tr>
-      <th scope="row">Coherence Operator</th>
-      <td><code>container-registry.oracle.com/middleware/coherence-operator</code></td>
-      <td>3.5.17</td>
-    </tr>
-    <tr>
-      <th scope="row">Config Server</th>
-      <td><code>container-registry.oracle.com/obaas/config-server</code></td>
-      <td>2.1.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Dashboards</th>
-      <td><code>container-registry.oracle.com/obaas/dashboards</code></td>
-      <td>2.1.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Envoy</th>
-      <td><code>docker.io/envoyproxy/envoy</code></td>
-      <td>distroless-v1.38.3</td>
-    </tr>
-    <tr>
-      <th scope="row">Envoy Gateway</th>
-      <td><code>docker.io/envoyproxy/gateway</code></td>
-      <td>v1.8.2</td>
-    </tr>
-    <tr>
-      <th scope="row">Envoy Ratelimit</th>
-      <td><code>docker.io/envoyproxy/ratelimit</code></td>
-      <td>master</td>
-    </tr>
-    <tr>
-      <th scope="row">etcd</th>
-      <td><code>docker.io/bitnamilegacy/etcd</code></td>
-      <td>3.6.1</td>
-    </tr>
-    <tr>
-      <th scope="row">Eureka</th>
-      <td><code>container-registry.oracle.com/obaas/service-registry</code></td>
-      <td>2.1.0</td>
-    </tr>
-    <tr>
-      <th scope="row">External Secrets</th>
-      <td><code>ghcr.io/external-secrets/external-secrets</code></td>
-      <td>2.10.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Kafka</th>
-      <td><code>quay.io/strimzi/kafka</code></td>
-      <td>1.1.0-kafka-4.2.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Kube State Metrics</th>
-      <td><code>registry.k8s.io/kube-state-metrics/kube-state-metrics</code></td>
-      <td>v2.20.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Metrics Server</th>
-      <td><code>registry.k8s.io/metrics-server/metrics-server</code></td>
-      <td>v0.9.0</td>
-    </tr>
-    <tr>
-      <th scope="row">MicroTx Console</th>
-      <td><code>container-registry.oracle.com/database/microtx-console</code></td>
-      <td>26.1.2</td>
-    </tr>
-    <tr>
-      <th scope="row">MicroTx Coordinator</th>
-      <td><code>container-registry.oracle.com/database/microtx-coordinator</code></td>
-      <td>26.1.2</td>
-    </tr>
-    <tr>
-      <th scope="row">MicroTx Workflow</th>
-      <td><code>container-registry.oracle.com/database/microtx-workflow</code></td>
-      <td>26.1.2</td>
-    </tr>
-    <tr>
-      <th scope="row">OBaaS Admin Server</th>
-      <td><code>container-registry.oracle.com/obaas/admin-server</code></td>
-      <td>2.1.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Observability Exporter</th>
-      <td><code>container-registry.oracle.com/database/observability-exporter</code></td>
-      <td>2.4.2</td>
-    </tr>
-    <tr>
-      <th scope="row">OpenTelemetry Collector Contrib</th>
-      <td><code>docker.io/otel/opentelemetry-collector-contrib</code></td>
-      <td>0.160.0</td>
-    </tr>
-    <tr>
-      <th scope="row">OpenTelemetry Java Autoinstrumentation</th>
-      <td><code>ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java</code></td>
-      <td>2.30.0</td>
-    </tr>
-    <tr>
-      <th scope="row">OpenTelemetry Operator</th>
-      <td><code>ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator</code></td>
-      <td>0.158.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Oracle Database Free</th>
-      <td><code>container-registry.oracle.com/database/free</code></td>
-      <td>23.26.2.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Oracle Database Operator</th>
-      <td><code>container-registry.oracle.com/database/operator</code></td>
-      <td>2.1.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Oracle Linux (SigNoz setup)</th>
-      <td><code>container-registry.oracle.com/os/oraclelinux</code></td>
-      <td>9</td>
-    </tr>
-    <tr>
-      <th scope="row">Signoz</th>
-      <td><code>docker.io/signoz/signoz</code></td>
-      <td>v0.153.0</td>
-    </tr>
-    <tr>
-      <th scope="row">Signoz OpenTelemetry Collector</th>
-      <td><code>docker.io/signoz/signoz-otel-collector</code></td>
-      <td>v0.166.0</td>
-    </tr>
-    <tr>
-      <th scope="row">SQLcl</th>
-      <td><code>container-registry.oracle.com/database/sqlcl</code></td>
-      <td>26.2.2</td>
-    </tr>
-    <tr>
-      <th scope="row">Strimzi Operator</th>
-      <td><code>quay.io/strimzi/operator</code></td>
-      <td>1.1.0</td>
-    </tr>
-    <tr>
-      <th scope="row">ClickHouse Keeper</th>
-      <td><code>docker.io/clickhouse/clickhouse-keeper</code></td>
-      <td>25.12.5</td>
-    </tr>
-    <tr>
-      <th scope="row">Zookeeper</th>
-      <td><code>docker.io/signoz/zookeeper</code></td>
-      <td>3.8.4</td>
-    </tr>
+    <tr><th scope="row">AI Optimizer</th><td><code>container-registry.oracle.com/obaas/optimizer</code></td><td>2.5.0</td></tr>
+    <tr><th scope="row">Alpine Kubernetes Tools</th><td><code>docker.io/alpine/k8s</code></td><td>1.36.4</td></tr>
+    <tr><th scope="row">Apache APISIX</th><td><code>docker.io/apache/apisix</code></td><td>3.18.0-ubuntu</td></tr>
+    <tr><th scope="row">BusyBox</th><td><code>docker.io/busybox</code></td><td>1.35</td></tr>
+    <tr><th scope="row">BusyBox</th><td><code>docker.io/busybox</code></td><td>1.37</td></tr>
+    <tr><th scope="row">BusyBox</th><td><code>docker.io/busybox</code></td><td>latest</td></tr>
+    <tr><th scope="row">Cert Manager (CA Injector)</th><td><code>quay.io/jetstack/cert-manager-cainjector</code></td><td>v1.21.2</td></tr>
+    <tr><th scope="row">Cert Manager (Controller)</th><td><code>quay.io/jetstack/cert-manager-controller</code></td><td>v1.21.2</td></tr>
+    <tr><th scope="row">Cert Manager (Startup API Check)</th><td><code>quay.io/jetstack/cert-manager-startupapicheck</code></td><td>v1.21.2</td></tr>
+    <tr><th scope="row">Cert Manager (Webhook)</th><td><code>quay.io/jetstack/cert-manager-webhook</code></td><td>v1.21.2</td></tr>
+    <tr><th scope="row">ClickHouse Keeper</th><td><code>docker.io/clickhouse/clickhouse-keeper</code></td><td>25.12.5</td></tr>
+    <tr><th scope="row">ClickHouse Metrics Exporter</th><td><code>docker.io/altinity/metrics-exporter</code></td><td>0.27.4</td></tr>
+    <tr><th scope="row">ClickHouse Operator</th><td><code>docker.io/altinity/clickhouse-operator</code></td><td>0.27.4</td></tr>
+    <tr><th scope="row">ClickHouse Server</th><td><code>docker.io/clickhouse/clickhouse-server</code></td><td>25.12.5</td></tr>
+    <tr><th scope="row">Coherence CE</th><td><code>container-registry.oracle.com/middleware/coherence-ce</code></td><td>25.03.2</td></tr>
+    <tr><th scope="row">Coherence Operator</th><td><code>container-registry.oracle.com/middleware/coherence-operator</code></td><td>3.6.0</td></tr>
+    <tr><th scope="row">Config Server</th><td><code>container-registry.oracle.com/obaas/config-server</code></td><td>27.1.0</td></tr>
+    <tr><th scope="row">Dashboards</th><td><code>container-registry.oracle.com/obaas/dashboards</code></td><td>2.1.0</td></tr>
+    <tr><th scope="row">Envoy</th><td><code>docker.io/envoyproxy/envoy</code></td><td>distroless-v1.39.1</td></tr>
+    <tr><th scope="row">Envoy Gateway</th><td><code>docker.io/envoyproxy/gateway</code></td><td>v1.9.1</td></tr>
+    <tr><th scope="row">Envoy Ratelimit</th><td><code>docker.io/envoyproxy/ratelimit</code></td><td>8fe6ea42</td></tr>
+    <tr><th scope="row">etcd</th><td><code>docker.io/bitnamilegacy/etcd</code></td><td>3.6.1</td></tr>
+    <tr><th scope="row">Eureka</th><td><code>container-registry.oracle.com/obaas/service-registry</code></td><td>27.1.0</td></tr>
+    <tr><th scope="row">External Secrets</th><td><code>ghcr.io/external-secrets/external-secrets</code></td><td>v2.10.0</td></tr>
+    <tr><th scope="row">Kafka</th><td><code>quay.io/strimzi/kafka</code></td><td>1.2.0-kafka-4.3.1</td></tr>
+    <tr><th scope="row">Kube State Metrics</th><td><code>registry.k8s.io/kube-state-metrics/kube-state-metrics</code></td><td>v2.20.0</td></tr>
+    <tr><th scope="row">kubectl</th><td><code>registry.k8s.io/kubectl</code></td><td>v1.36.3</td></tr>
+    <tr><th scope="row">Metrics Server</th><td><code>registry.k8s.io/metrics-server/metrics-server</code></td><td>v0.9.0</td></tr>
+    <tr><th scope="row">MicroTx Console</th><td><code>container-registry.oracle.com/database/microtx-console</code></td><td>26.1.2</td></tr>
+    <tr><th scope="row">MicroTx Coordinator</th><td><code>container-registry.oracle.com/database/microtx-coordinator</code></td><td>26.1.2</td></tr>
+    <tr><th scope="row">MicroTx Workflow</th><td><code>container-registry.oracle.com/database/microtx-workflow</code></td><td>26.1.2</td></tr>
+    <tr><th scope="row">OBaaS Admin Server</th><td><code>container-registry.oracle.com/obaas/admin-server</code></td><td>27.1.0</td></tr>
+    <tr><th scope="row">Observability Exporter</th><td><code>container-registry.oracle.com/database/observability-exporter</code></td><td>2.5.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Collector Contrib</th><td><code>docker.io/otel/opentelemetry-collector-contrib</code></td><td>0.160.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Collector Kubernetes</th><td><code>ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s</code></td><td>0.160.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Java Autoinstrumentation</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java</code></td><td>2.30.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Operator</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator</code></td><td>0.158.0</td></tr>
+    <tr><th scope="row">Oracle Database Free</th><td><code>container-registry.oracle.com/database/free</code></td><td>23.26.3.0</td></tr>
+    <tr><th scope="row">Oracle Database Operator</th><td><code>container-registry.oracle.com/database/operator</code></td><td>2.2.0</td></tr>
+    <tr><th scope="row">Oracle Linux (SigNoz setup)</th><td><code>container-registry.oracle.com/os/oraclelinux</code></td><td>9</td></tr>
+    <tr><th scope="row">PostgreSQL</th><td><code>docker.io/library/postgres</code></td><td>15</td></tr>
+    <tr><th scope="row">SigNoz</th><td><code>docker.io/signoz/signoz</code></td><td>v0.153.0</td></tr>
+    <tr><th scope="row">SigNoz OpenTelemetry Collector</th><td><code>docker.io/signoz/signoz-otel-collector</code></td><td>v0.166.0</td></tr>
+    <tr><th scope="row">SQLcl</th><td><code>container-registry.oracle.com/database/sqlcl</code></td><td>26.2.2</td></tr>
+    <tr><th scope="row">Strimzi Operator</th><td><code>quay.io/strimzi/operator</code></td><td>1.2.0</td></tr>
+    <tr><th scope="row">ZooKeeper</th><td><code>docker.io/signoz/zookeeper</code></td><td>3.8.4</td></tr>
   </tbody>
 </table>

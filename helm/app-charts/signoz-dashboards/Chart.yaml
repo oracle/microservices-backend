@@ -5,4 +5,4 @@ name: signoz-dashboards
 description: Import dashboards and alert rules into an OBaaS SigNoz instance
 type: application
 version: 0.1.6
-appVersion: "2.1.2"
+appVersion: "27.1.0"
