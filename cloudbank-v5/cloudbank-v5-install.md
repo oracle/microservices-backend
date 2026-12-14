@@ -208,6 +208,10 @@ docker login -u <username>
 ./2-images_build_push.sh -p cloudbank-v5
 ```
 
+The base image (`ghcr.io/oracle/oracle-jdk-image-obaas:21`) is `linux/amd64` only. On arm64 hosts, such as Apple Silicon, the script builds with Jib by default so the images are `linux/amd64`. Jib builds do not load images into the local Docker daemon. amd64 hosts use the Docker daemon build. Override with `JKUBE_BUILD_STRATEGY=docker` or `JKUBE_BUILD_STRATEGY=jib`.
+
+The first push to new OCIR repositories can take a long time because the base image layers are uploaded once per repository. Later pushes reuse them.
+
 Use `-j 4` for parallel builds on multi-core machines.
 Use `--yes` for non-interactive automation.
 
@@ -312,7 +316,7 @@ kubectl get pods -n <namespace> -w
 
 **What this script does:**
 - Auto-detects OBaaS release name
-- Retrieves APISIX admin key from the configmap
+- Retrieves the APISIX admin key from the `apisix-admin-credentials` secret
 - Reads the normal API OAuth client secret from `<dbname>-azn-server-auth`
 - Creates a port-forward to the APISIX admin service
 - Creates public authorization-server routes and protected CloudBank API routes using the APISIX Admin API
@@ -503,6 +507,7 @@ kubectl logs -n <namespace> -l app.kubernetes.io/name=account -f
 |---------|----------|
 | Maven dependency errors | Run `./2-images_build_push.sh` which handles dependencies automatically |
 | Docker connection failed | Verify `DOCKER_HOST` is set and Docker is running |
+| `no match for platform in manifest` | The base image is `linux/amd64` only and the Docker daemon is arm64. Use the default Jib strategy on arm64 hosts (`JKUBE_BUILD_STRATEGY=jib`) or run the script on an amd64 host. |
 | Registry push failed | Re-authenticate: `docker login <registry>` |
 
 ### Deployment Issues
@@ -525,7 +530,8 @@ kubectl logs -n <namespace> -l app.kubernetes.io/name=account -f
 
 | Problem | Solution |
 |---------|----------|
-| Can't find configmap | Verify OBaaS release: `helm list -n <namespace>`. Use `-o <release>` flag. |
+| Can't read APISIX admin key | Verify the secret exists: `kubectl get secret apisix-admin-credentials -n <namespace>`. Verify OBaaS release: `helm list -n <namespace>`. Use `-o <release>` flag. |
+| `401` from the APISIX Admin API | The key in `apisix-admin-credentials` does not match the key APISIX loaded. Restart the APISIX pods and rerun `./5-apisix_create_routes.sh`. |
 | Routes not working | Check Eureka registration and verify the gateway has an external IP. If services were just redeployed or restarted, rerun `./5-apisix_create_routes.sh` to refresh APISIX route/discovery state. |
 | Plugin errors | Ensure OBaaS APISIX has `opentelemetry`, `prometheus`, and `openid-connect` plugins enabled. |
 | Protected APIs return `401` | Get a token from `/oauth2/token` and pass `Authorization: Bearer <token>`. |
@@ -568,8 +574,8 @@ Delete CloudBank routes first so APISIX no longer routes traffic to services tha
 
 ```bash
 kubectl port-forward -n <namespace> svc/<obaas-release>-apisix-admin 9180 &
-export APISIX_KEY=$(kubectl -n <namespace> get configmap <obaas-release>-apisix \
-  -o jsonpath='{.data.config\.yaml}' | grep -A2 'name.*admin' | grep key | awk '{print $2}')
+export APISIX_KEY=$(kubectl -n <namespace> get secret apisix-admin-credentials \
+  -o jsonpath='{.data.admin}' | base64 -d)
 for id in 999 1000 1001 1002 1003 1004 1005 1006 1007 1008 1010 1011 1012; do
   curl --noproxy '*' -X DELETE "http://localhost:9180/apisix/admin/routes/$id" -H "X-API-KEY: $APISIX_KEY"
 done

@@ -50,7 +50,7 @@ flowchart LR
     db[(Oracle Database\nservice schemas + USER_REPO)]
     k8s[(Kubernetes Secrets\nsame namespace as CloudBank)]
     signing[azn-server signing-key Secret\nprivate.pem public.pem key-id]
-    apisixAdmin[OBaaS APISIX ConfigMap\nadmin API key]
+    apisixAdmin[apisix-admin-credentials Secret\nadmin API key]
 
     user -->|HTTPS or local port-forward| apisix
     user -->|client credentials grant| apisix
@@ -134,7 +134,7 @@ flowchart TD
 | `<dbname>-account-db-authn` and other service DB secrets | Per-service DB password and service name | Runtime database access for each service | Preserved on normal reruns. With `--delete`, secrets are recreated but existing usernames/passwords are reused unless `--rotate-db-passwords` is also supplied. |
 | `<dbname>-azn-server-auth` | `admin-password`, `user-password`, `client-secret`, `service-client-secret`, `test-client-secret`, `admin-client-secret` | `azn-server`, APISIX route setup, service-token provider, smoke tests | Recreated with `3-k8s_db_secrets.sh --delete`. Existing installs must recreate this secret if scoped client keys are missing. |
 | `<dbname>-azn-server-signing-key` | `private.pem`, `public.pem`, `key-id` | JWT signing by `azn-server` | Preserved on normal reruns. Rotate intentionally with `--delete`; existing tokens become invalid. |
-| `<obaas-release>-apisix` ConfigMap | APISIX admin API key | `5-apisix_create_routes.sh` | Managed by OBaaS, read by the route script to create/update APISIX routes. |
+| `apisix-admin-credentials` Secret | `admin` and `viewer` APISIX admin API keys | `5-apisix_create_routes.sh` | Created by the OBaaS Helm chart (not the `<obaas-release>-apisix` ConfigMap, which only holds an environment-variable placeholder). The route script reads the `admin` key to create/update APISIX routes. |
 
 ### Authentication And Authorization
 

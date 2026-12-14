@@ -163,6 +163,8 @@ cd cloudbank-v5
 
 Only use `--run-tests` when the operator wants Maven tests included in the image build. The default script behavior skips tests during the image build.
 
+The base image `ghcr.io/oracle/oracle-jdk-image-obaas:21` is `linux/amd64` only. On arm64 hosts the script defaults to the Jib build strategy (`-Djkube.build.strategy=jib`) to produce `linux/amd64` images; amd64 hosts use the Docker daemon build. Override with `JKUBE_BUILD_STRATEGY=docker|jib`. A `no match for platform in manifest` error means the daemon build ran on an arm64 host. Jib builds are not loaded into the local Docker daemon, so do not expect them in `docker images`. The first push to new OCIR repositories uploads the base layers once per repository and is slow.
+
 On slow networks, large image pushes can sit silent for several minutes. Do not interrupt a push only because there is no terminal output. If progress is unclear, check the OCI Console or use `oci artifacts container image list` before retrying; reruns can reuse already uploaded layers.
 
 ### 3. Create Database And Authorization Secrets
@@ -267,7 +269,7 @@ cd cloudbank-v5
 ./5-apisix_create_routes.sh -n <namespace> -o <obaas-release> -d <dbname>
 ```
 
-The route script reads the APISIX admin key from `<obaas-release>-apisix`, reads the CloudBank OAuth client secret from `<dbname>-azn-server-auth`, port-forwards the APISIX admin service, and creates or updates the route set.
+The route script reads the APISIX admin key from the `apisix-admin-credentials` Secret (key `admin`; do not print it), reads the CloudBank OAuth client secret from `<dbname>-azn-server-auth`, port-forwards the APISIX admin service, and creates or updates the route set.
 
 Routes include:
 
@@ -601,7 +603,7 @@ Check OBaaS release name, APISIX admin config, and service discovery:
 
 ```bash
 helm list -n <namespace>
-kubectl get configmap <obaas-release>-apisix -n <namespace>
+kubectl get secret apisix-admin-credentials -n <namespace>
 kubectl get svc -n <namespace> | grep apisix
 kubectl get pods -n <namespace> | grep -E 'apisix|eureka|azn-server'
 ```
@@ -685,8 +687,8 @@ Delete the CloudBank routes before uninstalling services so the gateway no longe
 
 ```bash
 kubectl port-forward -n <namespace> svc/<obaas-release>-apisix-admin 9180 &
-export APISIX_KEY=$(kubectl -n <namespace> get configmap <obaas-release>-apisix \
-  -o jsonpath='{.data.config\.yaml}' | grep -A2 'name.*admin' | grep key | awk '{print $2}')
+export APISIX_KEY=$(kubectl -n <namespace> get secret apisix-admin-credentials \
+  -o jsonpath='{.data.admin}' | base64 -d)
 for id in 999 1000 1001 1002 1003 1004 1005 1006 1007 1008 1010 1011 1012; do
   curl --noproxy '*' -X DELETE "http://localhost:9180/apisix/admin/routes/$id" -H "X-API-KEY: $APISIX_KEY"
 done
