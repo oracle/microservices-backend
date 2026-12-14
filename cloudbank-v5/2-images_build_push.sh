@@ -313,6 +313,20 @@ build_and_push() {
     # Docker daemon and registry pushes don't parallelize well
     print_step "Building and pushing container images..."
 
+    # The base image is linux/amd64 only. On arm64 hosts the Docker daemon build
+    # fails with "no match for platform in manifest", so default to Jib there,
+    # which produces linux/amd64 images without the daemon. amd64 hosts keep the
+    # daemon build. Override with JKUBE_BUILD_STRATEGY=docker|jib.
+    local host_arch
+    host_arch="$(uname -m)"
+    if [[ -z "${JKUBE_BUILD_STRATEGY:-}" && ( "$host_arch" == "arm64" || "$host_arch" == "aarch64" ) ]]; then
+        JKUBE_BUILD_STRATEGY="jib"
+    fi
+    if [[ -n "${JKUBE_BUILD_STRATEGY:-}" ]]; then
+        print_info "Using JKube build strategy: $JKUBE_BUILD_STRATEGY"
+        maven_options="$maven_options -Djkube.build.strategy=$JKUBE_BUILD_STRATEGY"
+    fi
+
     local jkube_goals="org.eclipse.jkube:kubernetes-maven-plugin:${JKUBE_VERSION}:build"
     if [[ "$SKIP_PUSH" != true ]]; then
         jkube_goals="$jkube_goals org.eclipse.jkube:kubernetes-maven-plugin:${JKUBE_VERSION}:push"
@@ -340,6 +354,11 @@ verify_images() {
     local registry="$1"
 
     print_header "Verifying Images"
+
+    if [[ "${JKUBE_BUILD_STRATEGY:-}" == "jib" ]]; then
+        print_info "Jib builds do not load images into the local Docker daemon; skipping local image check"
+        return 0
+    fi
 
     print_step "Checking local images..."
     echo ""
