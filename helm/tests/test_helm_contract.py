@@ -60,6 +60,26 @@ def test_default_chart_renders_core_resources():
     assert "contract-signoz-custom-import" not in _resource_names(result.stdout, "Job")
 
 
+def test_envoy_gateway_accepts_the_shared_private_registry_secret():
+    result = _render("global.imagePullSecrets[0]=registry-secret")
+    assert result.returncode == 0, result.stderr
+    resources = {(item["kind"], item["metadata"]["name"]): item for item in _docs(result.stdout)}
+    expected = [{"name": "registry-secret"}]
+
+    for kind, name in (
+        ("Deployment", "envoy-gateway"),
+        ("Deployment", "contract-apisix"),
+        ("Job", "contract-gateway-helm-certgen"),
+    ):
+        assert resources[kind, name]["spec"]["template"]["spec"]["imagePullSecrets"] == expected
+
+    config = yaml.safe_load(resources["ConfigMap", "envoy-gateway-config"]["data"]["envoy-gateway.yaml"])
+    proxy = config["envoyProxy"]["provider"]["kubernetes"]["envoyDeployment"]
+    ratelimit = config["provider"]["kubernetes"]["rateLimitDeployment"]
+    assert proxy["pod"]["imagePullSecrets"] == expected
+    assert ratelimit["pod"]["imagePullSecrets"] == expected
+
+
 def test_fresh_signoz_uses_published_app_and_collector_with_keeper():
     result = _render()
     assert result.returncode == 0, result.stderr

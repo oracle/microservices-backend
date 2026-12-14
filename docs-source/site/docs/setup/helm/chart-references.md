@@ -42,9 +42,9 @@ These dependencies are declared by `helm/infra-charts/obaas/Chart.yaml`.
     </tr>
     <tr>
       <th scope="row"><code>gateway-helm</code></th>
-      <td>1.9.1</td>
-      <td>Local customized chart</td>
-      <td>Local customized chart</td>
+      <td>v1.10.1</td>
+      <td><a href="https://github.com/envoyproxy/gateway/blob/v1.10.1/charts/gateway-helm/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/envoyproxy/gateway/blob/v1.10.1/charts/gateway-helm/values.tmpl.yaml" target="_blank" rel="noopener noreferrer">values template</a></td>
     </tr>
     <tr>
       <th scope="row"><code>k8s-infra</code></th>
@@ -142,8 +142,6 @@ when preparing overrides.
 The local charts are the source of truth where OBaaS carries a chart or
 customization in this repository:
 
-- `gateway-helm` includes OBaaS-specific image pull secret handling. Its local
-  chart takes precedence over the upstream Envoy Gateway chart.
 - `signoz-dashboards` is an OBaaS chart and has no upstream chart reference.
 - `oracle-database-operator` is vendored because there is no matching published
   upstream chart reference.
@@ -151,9 +149,6 @@ customization in this repository:
 Inspect their exact README and values with:
 
 ```bash
-helm show readme helm/infra-charts/obaas/charts/gateway-helm
-helm show values helm/infra-charts/obaas/charts/gateway-helm
-
 helm show readme helm/app-charts/signoz-dashboards
 helm show values helm/app-charts/signoz-dashboards
 

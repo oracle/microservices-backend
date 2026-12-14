@@ -29,9 +29,9 @@ docker.io/busybox:1.37
 docker.io/busybox:latest
 docker.io/clickhouse/clickhouse-keeper:25.12.5
 docker.io/clickhouse/clickhouse-server:25.12.5
-docker.io/envoyproxy/envoy:distroless-v1.39.1
-docker.io/envoyproxy/gateway:v1.9.1
-docker.io/envoyproxy/ratelimit:8fe6ea42
+docker.io/envoyproxy/envoy:distroless-v1.40.2
+docker.io/envoyproxy/gateway:v1.10.1
+docker.io/envoyproxy/ratelimit:a7a61514
 docker.io/library/postgres:15
 docker.io/otel/opentelemetry-collector-contrib:0.160.0
 docker.io/signoz/signoz-otel-collector:v0.166.0
