@@ -146,38 +146,17 @@ trap cleanup EXIT
 # APISIX Functions
 # =============================================================================
 get_apisix_admin_key() {
-    local configmap_name="${OBAAS_RELEASE}-apisix"
+    # The OBaaS chart stores the APISIX admin key in this Secret (not in the
+    # APISIX ConfigMap, which only holds an environment-variable placeholder).
+    local secret_name="apisix-admin-credentials"
 
-    print_step "Getting APISIX admin key from configmap $configmap_name..."
+    print_step "Getting APISIX admin key from secret $secret_name..."
 
-    # Get the config.yaml from the configmap
-    local config_yaml
-    config_yaml=$(kubectl get configmap "$configmap_name" -n "$NAMESPACE" -o jsonpath='{.data.config\.yaml}' 2>/dev/null)
-
-    if [[ -z "$config_yaml" ]]; then
-        print_error "Could not get config.yaml from configmap $configmap_name"
-        return 1
-    fi
-
-    # Parse YAML to find admin key using portable bash
-    # Looking for: - name: "admin" followed by key: <value>
-    local found_admin=false
-    while IFS= read -r line; do
-        if [[ "$line" == *'name:'*'"admin"'* ]] || [[ "$line" == *"name:"*"'admin'"* ]] || [[ "$line" == *'name: admin'* ]]; then
-            found_admin=true
-        elif [[ "$found_admin" == true ]] && [[ "$line" == *'key:'* ]]; then
-            # Extract key value - remove "key:" prefix and any quotes/whitespace
-            APISIX_ADMIN_KEY="${line#*key:}"
-            APISIX_ADMIN_KEY="${APISIX_ADMIN_KEY# }"      # trim leading space
-            APISIX_ADMIN_KEY="${APISIX_ADMIN_KEY%% *}"   # trim trailing content
-            APISIX_ADMIN_KEY="${APISIX_ADMIN_KEY//\"/}"  # remove double quotes
-            APISIX_ADMIN_KEY="${APISIX_ADMIN_KEY//\'/}"  # remove single quotes
-            break
-        fi
-    done <<< "$config_yaml"
+    APISIX_ADMIN_KEY=$(kubectl get secret "$secret_name" -n "$NAMESPACE" \
+        -o jsonpath='{.data.admin}' 2>/dev/null | base64 -d)
 
     if [[ -z "$APISIX_ADMIN_KEY" ]]; then
-        print_error "Could not extract APISIX admin key from configmap $configmap_name"
+        print_error "Could not read 'admin' key from secret $secret_name in namespace $NAMESPACE"
         return 1
     fi
 
