@@ -49,6 +49,7 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 ### Additions and updates in this release
 
 * Kubernetes 1.36 and 1.37 are supported by the OBaaS charts.
+* OBaaS uses the upstream Envoy Gateway Helm chart v1.10.1. Before upgrading an existing release, [update the Envoy Gateway CRDs](../upgrade/index.mdx#4-update-envoy-gateway-crds) if OBaaS manages them.
 * The Oracle Database Operator chart is refreshed to chart version 0.2.0 and operator version 2.2.0, with strict values validation, namespace overrides, a dedicated ServiceAccount, release-specific cluster RBAC, and release-specific webhook names.
 * Oracle Database Observability Exporter is updated to version 2.5.3.
 * Apache APISIX is updated to version 3.21.0 with Helm chart 3.1.0. The chart now uses non-public, Secret-backed Admin API credentials. See [Upgrade Apache APISIX](../platform/apacheapisix/upgrade.md).
@@ -100,9 +101,9 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr><th scope="row">Coherence Operator</th><td><code>container-registry.oracle.com/middleware/coherence-operator</code></td><td>3.6.0</td></tr>
     <tr><th scope="row">Config Server</th><td><code>container-registry.oracle.com/obaas/config-server</code></td><td>27.1.0</td></tr>
     <tr><th scope="row">Dashboards</th><td><code>container-registry.oracle.com/obaas/dashboards</code></td><td>2.1.0</td></tr>
-    <tr><th scope="row">Envoy</th><td><code>docker.io/envoyproxy/envoy</code></td><td>distroless-v1.39.1</td></tr>
-    <tr><th scope="row">Envoy Gateway</th><td><code>docker.io/envoyproxy/gateway</code></td><td>v1.9.1</td></tr>
-    <tr><th scope="row">Envoy Ratelimit</th><td><code>docker.io/envoyproxy/ratelimit</code></td><td>8fe6ea42</td></tr>
+    <tr><th scope="row">Envoy</th><td><code>docker.io/envoyproxy/envoy</code></td><td>distroless-v1.40.2</td></tr>
+    <tr><th scope="row">Envoy Gateway</th><td><code>docker.io/envoyproxy/gateway</code></td><td>v1.10.1</td></tr>
+    <tr><th scope="row">Envoy Ratelimit</th><td><code>docker.io/envoyproxy/ratelimit</code></td><td>a7a61514</td></tr>
     <tr><th scope="row">etcd</th><td><code>docker.io/bitnamilegacy/etcd</code></td><td>3.6.1</td></tr>
     <tr><th scope="row">Eureka</th><td><code>container-registry.oracle.com/obaas/service-registry</code></td><td>27.1.0</td></tr>
     <tr><th scope="row">External Secrets</th><td><code>ghcr.io/external-secrets/external-secrets</code></td><td>v2.10.0</td></tr>

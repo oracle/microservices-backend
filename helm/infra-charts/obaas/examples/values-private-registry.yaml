@@ -303,15 +303,15 @@ gateway-helm:
     imagePullSecrets: *imagePullSecrets
     images:
       envoyGateway:
-        image: "myregistry.example.com/envoyproxy/gateway:v1.9.1"
+        image: "myregistry.example.com/envoyproxy/gateway:v1.10.1"
         pullPolicy: Always
         pullSecrets: *imagePullSecrets
       envoyProxy:
-        image: "myregistry.example.com/envoyproxy/envoy:distroless-v1.39.1"
+        image: "myregistry.example.com/envoyproxy/envoy:distroless-v1.40.2"
         pullPolicy: IfNotPresent
         pullSecrets: *imagePullSecrets
       ratelimit:
-        image: "myregistry.example.com/envoyproxy/ratelimit:8fe6ea42"
+        image: "myregistry.example.com/envoyproxy/ratelimit:a7a61514"
         pullPolicy: IfNotPresent
         pullSecrets: *imagePullSecrets
 

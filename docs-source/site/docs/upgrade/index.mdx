@@ -98,13 +98,14 @@ operator CRD configuration Job completed.
 ## 4. Update Envoy Gateway CRDs
 
 When Envoy Gateway is enabled and this installation manages its CRDs, apply the
-bundled Envoy and Gateway API definitions (Gateway API `v1.6.1`, experimental):
+Envoy Gateway v1.10.1 definitions from the packaged dependency before upgrading
+the OBaaS release. The package includes the Gateway API v1.6.1 experimental
+bundle. Helm does not update these CRDs during an upgrade.
 
 ```bash
-kubectl apply --server-side --field-manager=helm -R \
-  -f helm/infra-charts/obaas/charts/gateway-helm/charts/crds/crds
-kubectl wait --for=condition=Established --timeout=5m \
-  -R -f helm/infra-charts/obaas/charts/gateway-helm/charts/crds/crds
+gateway_chart=helm/infra-charts/obaas/charts/gateway-helm-v1.10.1.tgz
+helm show crds "$gateway_chart" | kubectl apply --server-side --field-manager=helm -f -
+helm show crds "$gateway_chart" | kubectl wait --for=condition=Established --timeout=5m -f -
 ```
 
 If the provider or another installation owns these CRDs, coordinate the update
