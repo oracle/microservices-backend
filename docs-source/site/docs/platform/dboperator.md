@@ -242,9 +242,8 @@ In another terminal, retrieve the APISIX admin key:
 
 ```bash
 admin_key=$(
-  kubectl -n <application-namespace> get configmap <app-release>-apisix -o yaml \
-    | yq '.data."config.yaml"' \
-    | yq '.deployment.admin.admin_key[] | select(.name == "admin") | .key'
+  kubectl -n <application-namespace> get secret apisix-admin-credentials \
+    -o jsonpath='{.data.admin}' | base64 --decode
 )
 ```
 

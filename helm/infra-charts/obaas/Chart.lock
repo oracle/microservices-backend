@@ -1,7 +1,7 @@
 dependencies:
 - name: gateway-helm
-  repository: file://charts/gateway-helm
-  version: 1.9.1
+  repository: oci://docker.io/envoyproxy
+  version: v1.10.1
 - name: k8s-infra
   repository: https://charts.signoz.io
   version: 0.15.0
@@ -13,9 +13,9 @@ dependencies:
   version: 0.1.6
 - name: apisix
   repository: https://apache.github.io/apisix-helm-chart
-  version: 2.17.0
+  version: 3.1.0
 - name: ai-optimizer
   repository: https://oracle.github.io/ai-optimizer/helm
   version: 2.0.3
-digest: sha256:8d702a6582604ca1bac5790c51c031ab4c7381f72e18cac0dc90b096873e799a
-generated: "2026-12-04T10:32:44.76738-08:00"
+digest: sha256:f3e3467c316c2933bc28fcbbd5546ee0a8d27b15e04dd7d3977995d96cf6d719
+generated: "2026-12-14T07:32:54.709797-08:00"

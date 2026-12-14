@@ -1,6 +1,8 @@
 ---
 title: Strimzi Kafka Operator
-sidebar_position: 2
+sidebar_label: Overview
+sidebar_position: 1
+slug: /platform/strimzi_operator
 ---
 
 [Strimzi](https://strimzi.io/) is an open-source operator that simplifies running Apache Kafka on Kubernetes. It extends Kubernetes with Custom Resources (CRDs) to declaratively manage Kafka clusters, topics, and users. [Full documentation can be found here](https://strimzi.io/docs/operators/latest/overview)
@@ -9,7 +11,10 @@ Oracle Backend for Microservices and AI deploys the operator as a cluster-scoped
 
 ## Installing the Strimzi Kafka Operator
 
-The Strimzi Kafka Operator is installed if `strimzi.enabled` is set to `true` in the `values.yaml` file. The operator is deployed cluster-wide and manages Kafka custom resources across all namespaces.
+The Strimzi Kafka Operator is installed if `strimzi-kafka-operator.enabled` is set to `true` in the `obaas-prereqs` values file. The operator is deployed cluster-wide and manages Kafka custom resources across all namespaces.
+
+For an existing installation, follow [Upgrade the Strimzi Kafka Operator](./upgrade.md)
+before updating the OBaaS prerequisite release.
 
 ### Creating a Kafka Cluster
 
@@ -19,7 +24,7 @@ Follow these steps to create a 3-node Kafka cluster named `my-cluster` in a give
 If you're deploying Kafka as part of the OBaaS platform (rather than standing up a cluster by
 hand), use the `examples/values-kafka.yaml` example in the `obaas` Helm chart instead — it
 creates an equivalent, fully-observed cluster in one command. See
-[Kafka Observability](../observability/kafka.md) for details. The manual walkthrough below is
+[Kafka Observability](../../observability/kafka.md) for details. The manual walkthrough below is
 useful for understanding what the platform does under the hood, or for deploying Kafka outside
 of an OBaaS-managed namespace.
 :::
@@ -116,7 +121,7 @@ Once your cluster is running, create topics declaratively using the `KafkaTopic`
 Create a file named `my-topic.yaml`:
 
 ```yaml
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
   name: my-topic
@@ -150,7 +155,7 @@ You can quickly test your cluster using the Kafka console tools:
 
 ```bash
 kubectl -n my-namespace run kafka-producer -ti \
-  --image=quay.io/strimzi/kafka:0.45.0-kafka-3.9.0 \
+  --image=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1 \
   --rm=true --restart=Never -- \
   bin/kafka-console-producer.sh \
     --bootstrap-server my-cluster-kafka-bootstrap:9092 \
@@ -161,7 +166,7 @@ kubectl -n my-namespace run kafka-producer -ti \
 
 ```bash
 kubectl -n my-namespace run kafka-consumer -ti \
-  --image=quay.io/strimzi/kafka:0.45.0-kafka-3.9.0 \
+  --image=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1 \
   --rm=true --restart=Never -- \
   bin/kafka-console-consumer.sh \
     --bootstrap-server my-cluster-kafka-bootstrap:9092 \
@@ -319,4 +324,4 @@ For the full custom resource reference, see the [Strimzi documentation](https://
 
 ## Next Steps
 
-- **Kafka Observability**: Learn how to monitor your Strimzi Kafka clusters, producers, and consumers using the [Kafka Observability Guide](../observability/kafka.md).
+- **Kafka Observability**: Learn how to monitor your Strimzi Kafka clusters, producers, and consumers using the [Kafka Observability Guide](../../observability/kafka.md).

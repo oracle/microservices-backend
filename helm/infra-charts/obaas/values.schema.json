@@ -21,6 +21,13 @@
     }
   },
   "properties": {
+    "apisixAdminCredentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "create": { "type": "boolean" }
+      }
+    },
     "signoz": {
       "type": "object",
       "properties": {
