@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Unreleased (27.1.0)
 
 - Remove the bundled ingress-nginx controller, APISIX Ingress, and controller dashboard. Envoy Gateway remains enabled by default.
 - Require Kubernetes 1.36–1.37 for `obaas` and `obaas-prereqs`.
@@ -8,6 +8,10 @@
 - Improve APISIX Eureka discovery resilience by configuring direct endpoints for all three Eureka replicas and increasing registry send and read timeouts.
 - Keep Eureka Jetty connections open for 90 seconds by default, longer than APISIX/OpenResty's pooled connection lifetime, to avoid intermittent registry refresh failures caused by stale keepalive connections.
 - Automatically register the required APISIX `opentelemetry` plugin_metadata via a sidecar container in the APISIX pod, eliminating the manual admin-API curl workaround and the recurring "plugin_metadata is required" warning.
+- Update Apache APISIX from 3.18.0 to 3.21.0 and its Helm chart from 2.17.0 to 3.1.0, replace the public default Admin API keys with retained Secret-backed credentials, and keep the OpenTelemetry metadata sidecar compatible with the new credential model.
+- Update cert-manager from v1.21.2 to v1.21.3, including its security fixes, ACME ARI renewal-loop fix, stricter next-private-key Secret ownership checks, and ACME solver image inventory.
+- Update Strimzi Kafka Operator from 1.2.0 to 1.3.1 while retaining Kafka 4.3.1, and document the required v1 custom-resource and Buildah compatibility checks.
+- Update Oracle Database Observability Exporter from 2.5.0 to 2.5.3.
 
 ## 0.0.1 - Feb 18, 2026
 
@@ -136,7 +140,3 @@ AppVersion: 2.1.0-build.14
 AppVersion: 2.1.0
 
 - Production release of 2.1.0
-
-# TBD
-
-AppVersion 27.1.0

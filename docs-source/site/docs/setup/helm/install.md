@@ -229,12 +229,29 @@ OBaaS requires [cert-manager](https://cert-manager.io/) as a prerequisite. If yo
 ```shell
 helm install \
   cert-manager oci://quay.io/jetstack/charts/cert-manager \
-  --version v1.21.2 \
+  --version v1.21.3 \
   --namespace cert-manager \
   --create-namespace \
   --set crds.enabled=true \
   --set crds.keep=false
 ```
+
+For an existing Helm-owned cert-manager release, update both cert-manager and
+its CRDs:
+
+```shell
+helm upgrade cert-manager \
+  oci://quay.io/jetstack/charts/cert-manager \
+  --version v1.21.3 \
+  --namespace cert-manager \
+  --set crds.enabled=true \
+  --set crds.keep=false \
+  --wait \
+  --timeout 10m
+```
+
+If cert-manager is owned by the OKE `CertManager` add-on, keep its lifecycle
+with OKE and do not install or upgrade a separate Helm release.
 
 #### Step 2: Install Prerequisites (Once Per Cluster)
 

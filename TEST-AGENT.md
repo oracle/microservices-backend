@@ -1,6 +1,6 @@
 # OBaaS And CloudBank Test Agent Runbook
 
-This guide tells an AI agent how to deploy, test, collect evidence, and report on Oracle Backend for Microservices and AI (OBaaS) 2.1.2 with the CloudBank v5 sample workload.
+This guide tells an AI agent how to deploy, test, collect evidence, and report on Oracle Backend for Microservices and AI (OBaaS) 27.1.0 with the CloudBank v5 sample workload.
 
 Confirm the target chart and application versions from both local `Chart.yaml` files before each run. The Terraform `app_version` output comes from the release placeholder in `opentofu/versions.tf`; use the chart sources and installed Helm release metadata to identify the OBaaS build under test.
 
@@ -10,7 +10,7 @@ The expected output of a test run is a completed report created from the templat
 
 Use only these sources for installation and test truth:
 
-- `AGENTS.md` for OBaaS 2.1.2 planning, installation, and verification.
+- `AGENTS.md` for OBaaS 27.1.0 planning, installation, and verification.
 - `CBV5-AGENT.md` for CloudBank v5 deployment, testing, and cleanup.
 - `docs-source/site/docs`, especially `intro.md`, `setup/helm/`, `platform/`, and `observability/`.
 - `helm/infra-charts/obaas-prereqs` and `helm/infra-charts/obaas`.
@@ -23,7 +23,7 @@ Use only these sources for installation and test truth:
 - The task list provided with this guide.
 - The SigNoz Services evidence checklist in this guide.
 
-Use only the OBaaS `next` documentation stream for 2.1.2. Do not use 2.1.0 or older behavior, older CloudBank documentation, or unrelated repository directories.
+Use only the OBaaS `next` documentation stream for 27.1.0. Do not use versioned 2.x behavior, older CloudBank documentation, or unrelated repository directories.
 
 Use `opentofu/README.md` and its sources for provisioning mechanics, `AGENTS.md` for OBaaS installation and ownership checks, and `CBV5-AGENT.md` for CloudBank deployment and cleanup. Keep command syntax and deployment procedures in those sources. This guide owns test scope, evidence, and reporting.
 
@@ -169,11 +169,12 @@ All test runs use this checkout's `helm/infra-charts/obaas-prereqs` and `helm/in
 
 At handoff, verify:
 
-- The planned Kubernetes version from `opentofu/versions.tf` (currently `1.36.4`) matches the provisioned control plane and worker versions, or the report explains an intentional difference. Keep the documented minimum of 1.34 separate from this provisioning default.
+- The planned Kubernetes version from `opentofu/versions.tf` (currently `1.36.4`) matches the provisioned control plane and worker versions, or the report explains an intentional difference. Keep the documented Kubernetes 1.36–1.37 supported range separate from this provisioning default.
 - CPU and GPU node pools present in the run have `node_metadata.areLegacyImdsEndpointsDisabled="true"` in the plan, and their worker instances have legacy IMDS endpoints disabled. Preserve sanitized node-pool and instance metadata evidence; do not capture metadata credentials. Verify IMDSv2 compatibility for worker tooling that accesses instance metadata.
 - `app_name` matches the application namespace, and the `kubeconfig_cmd` output or generated `cfgmgt/stage/kubeconfig` selects the intended cluster and authentication profile.
 - The generated `obaas-prereqs-values.yaml` and `obaas-values.yaml` match the database, secret names, registry, access path, and optional components. Run `PRE-008` on the generated values when available.
 - Automatic installation uses release `obaas-prereqs` in `obaas-system` and release `obaas` in the `app_name` namespace. Record those identities and verify them before CloudBank deployment.
+- The initial `k8s-manifest.yaml` application does not create `apisix-admin-credentials`. When APISIX is enabled, verify that the Secret exists after the `obaas` Helm release succeeds and contains non-empty `admin` and `viewer` keys without recording their values.
 - OKE add-on ownership and readiness meet `AGENTS.md`. The templates use OCI Native Ingress (`native-ic`) and disable the bundled Envoy Gateway controller. Verify the native controller, IngressClass, load balancer, and gateway route for this access path.
 
 Use `OCI Infrastructure` mode when values need adjustment or cluster preflight must complete before the first Helm install. This mode generates the staged files while leaving Kubernetes manifest application and Helm installation to the operator. Follow the OCI provisioning handoff in `AGENTS.md` before installing charts.
@@ -204,13 +205,13 @@ Use this matrix as the master list for each run. Mark each test `Pass`, `Fail`, 
 | INST-003 | Install | Install or verify OBaaS. | Release deployed and OBaaS pods healthy. | Helm status and pod output |
 | INST-004 | Install | Verify no unexpected failed jobs or PVC problems. | Jobs succeeded and PVCs bound. | jobs, PVCs, events |
 | PLAT-001 | Platform | Verify APISIX gateway. | Gateway service has external address or working port-forward. | service output, curl result |
-| PLAT-002 | Platform | Verify APISIX admin API. | Admin routes endpoint responds with valid admin key. | curl output |
+| PLAT-002 | Platform | Verify APISIX admin credentials and API. | The retained `apisix-admin-credentials` Secret contains non-empty `admin` and `viewer` keys, and the Admin routes endpoint responds with the admin key. | Secret metadata and key names; sanitized curl output |
 | PLAT-003 | Platform | Verify Eureka. | Eureka UI/API is reachable. | screenshot and HTTP output |
 | PLAT-004 | Platform | Verify Config Server. | `/<application>/<profile>` returns JSON property source response. | curl output |
 | PLAT-005 | Platform | Verify Spring Boot Admin. | Admin UI is reachable and services appear. | screenshot |
 | PLAT-006 | Platform | Verify database exporter. | Exporter pod/service is healthy and metrics scrape target exists. | pod, service, logs |
 | PLAT-007 | Platform | Verify optional OTMM/MicroTx coordinator runtime. | When enabled, OTMM service is healthy and CloudBank transfer can use the LRA coordinator; otherwise marked `Not Applicable` with values evidence. | Helm values, pod output, CloudBank transfer evidence |
-| PLAT-008 | Platform | Verify optional Kafka. | Kafka CRs and dashboard data exist when Kafka is enabled. | Strimzi/Kafka output |
+| PLAT-008 | Platform | Verify optional Kafka. | When enabled, Strimzi Operator 1.3.1 is ready, custom resources use `v1`, Kafka 4.3.1 reaches `Ready`, and required dashboard data exists. | operator image/readiness, Strimzi/Kafka resources, dashboard evidence |
 | PLAT-009 | Platform | Verify optional AI Optimizer. | AI Optimizer pods and required secrets exist when enabled. | pod, secret output |
 | PLAT-010 | Platform | Verify optional MicroTx Workflow Server. | When enabled, workflow server is healthy, Flyway migration succeeds, and no Oracle privilege error is present; otherwise marked `Not Applicable` with values evidence. | Helm values, pod, service, health endpoint, logs |
 | PLAT-011 | Platform | Verify optional OTMM console. | When `otmm.console.enabled=true` and either coordinator or workflow server is enabled, console is healthy and reachable at `/consoleui/`; otherwise marked `Not Applicable` with values evidence. | Helm values, pod, service, `/consoleui/` HTTP output, screenshot |
@@ -266,7 +267,7 @@ Use `AGENTS.md`, `CBV5-AGENT.md`, and the local platform documentation for exact
 Platform checks:
 
 - APISIX gateway must be reachable through the selected access path or a documented local port-forward.
-- APISIX admin API must show the route set expected after CloudBank route creation.
+- APISIX admin API must show the route set expected after CloudBank route creation. Retrieve the key from `apisix-admin-credentials` as described in `AGENTS.md`; record only Secret metadata and key names, never credential values.
 - APISIX OpenTelemetry metadata must be configured by the `apisix-plugin-metadata` sidecar and retrievable from the Admin API before APISIX tracing is marked healthy.
 - Check the effective `apisix.apisix.tracing`, OpenTelemetry `set_ngx_var`, and JSON access-log settings against the chart defaults. For a traced CloudBank request, preserve an APISIX access-log entry with populated `trace_id` and `span_id` and correlate its trace ID with a SigNoz trace. Record intentional tracing overrides; do not treat an untraced health request as correlation evidence.
 - Eureka must show the OBaaS platform services and all selected CloudBank services after deployment. Record the effective `eureka.replicas` value and verify that APISIX lists a numbered StatefulSet-pod host for every replica; changing the replica count without updating that list is a failure.
@@ -274,6 +275,7 @@ Platform checks:
 - Spring Boot Admin must show monitored Spring services and health status.
 - OTMM/MicroTx coordinator is optional and controlled by `otmm.coordinator.enabled`. Test the coordinator runtime on every run where it is enabled or installed. If it is disabled, mark the related rows `Not Applicable` and preserve values evidence proving it was disabled. If MicroTx is known to fail in the tested OBaaS build, do not skip the test when enabled; run it, mark the status `Fail` or `Waived` according to operator policy, and record the version-specific failure, logs, workflow output, and recommended retest trigger.
 - The optional MicroTx Workflow Server is a separate test surface from the coordinator runtime. When `otmm.workflowServer.enabled=true`, preserve Helm values proving the option is enabled, deployment and pod readiness, service/endpoints output, `/workflow-server/health` output, and workflow server logs.
+- When Kafka is enabled, verify the Strimzi Cluster Operator image is 1.3.1, every live Strimzi custom resource reports `kafka.strimzi.io/v1`, and the Kafka resource requests version 4.3.1 before generating Kafka evidence.
 - Workflow server logs must show successful startup and successful Flyway schema migration or validation. Search and record whether the logs contain `ORA-01031`, `FlywayException`, failed database login, missing database secret, or missing service-name evidence.
 - The MicroTx Workflow Server uses the OBaaS application database secret and application schema. If Flyway DDL fails, collect the latest `obaas-run-sql-*` job logs and verify the application user has schema DDL privileges and quota before marking the issue as an application failure.
 - Treat the optional OTMM console as a separate component. The console web UI is served from `/consoleui/` on the `obaas-otmm-console` service, not from the service root. For example, from inside the cluster use `http://obaas-otmm-console.<application-namespace>.svc.cluster.local:5001/consoleui/`; with a local port-forward use `kubectl -n <application-namespace> port-forward svc/obaas-otmm-console 15001:5001` and open `http://127.0.0.1:15001/consoleui/`. The service root `/` may return `404 Endpoint not found` and should not by itself be treated as console failure. Do not use a healthy console screenshot as evidence that the workflow server is installed or that workflow database migrations succeeded.
@@ -671,7 +673,7 @@ When any test fails, collect the relevant diagnostics from the provisioning sour
 - Namespace events sorted by time.
 - Failed job logs, especially database initialization jobs.
 - For MicroTx Workflow Server failures, collect workflow server health output, workflow server logs, service/endpoints output, Helm values, latest `obaas-run-sql-*` job logs, and application-user privilege or quota diagnostics for Flyway DDL failures such as `ORA-01031`.
-- Gateway route, APISIX Admin API, and `apisix-plugin-metadata` sidecar output for route, auth, gateway, or APISIX telemetry failures.
+- Gateway route, APISIX Admin API, `apisix-admin-credentials` Secret metadata and key names, and `apisix-plugin-metadata` sidecar output for route, auth, gateway, or APISIX telemetry failures. Never capture the Secret values.
 - For Eureka/APISIX discovery failures, capture effective Helm values plus rendered and running APISIX ConfigMap discovery hosts.
 - For Coherence failures, capture the Coherence CR, operator logs, requested member pods, CRD status, and namespace watch configuration.
 - HTTP request and response evidence for endpoint failures.

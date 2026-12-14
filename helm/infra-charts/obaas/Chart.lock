@@ -13,9 +13,9 @@ dependencies:
   version: 0.1.6
 - name: apisix
   repository: https://apache.github.io/apisix-helm-chart
-  version: 2.17.0
+  version: 3.1.0
 - name: ai-optimizer
   repository: https://oracle.github.io/ai-optimizer/helm
   version: 2.0.3
-digest: sha256:8d702a6582604ca1bac5790c51c031ab4c7381f72e18cac0dc90b096873e799a
-generated: "2026-12-04T10:32:44.76738-08:00"
+digest: sha256:eaaf0fd12766266dfbd2a217f240abdbd33cc6c7b03f4b982db78ea20cc25dca
+generated: "2026-12-11T13:39:18.82255-06:00"

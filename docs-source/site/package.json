@@ -31,6 +31,10 @@
     "@docusaurus/types": "^3.10.1",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "tinypool": "2.1.2",
+    "websocket-driver": "0.8.3"
+  },
   "browserslist": {
     "production": [
       ">0.5%",
@@ -44,6 +48,6 @@
     ]
   },
   "engines": {
-    "node": ">=18.0"
+    "node": "^20.0.0 || >=22.0.0"
   }
 }
