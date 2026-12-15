@@ -108,9 +108,9 @@ These cluster-singleton dependencies are declared by
     </tr>
     <tr>
       <th scope="row"><code>opentelemetry-operator</code></th>
-      <td>0.122.0</td>
-      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.122.0/charts/opentelemetry-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.122.0/charts/opentelemetry-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>0.130.0</td>
+      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.130.0/charts/opentelemetry-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.130.0/charts/opentelemetry-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>oracle-database-operator</code></th>

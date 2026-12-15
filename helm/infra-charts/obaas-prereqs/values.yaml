@@ -132,7 +132,7 @@ opentelemetry-operator:
     # Pin the collector operand independently from the operator version.
     collectorImage:
       repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
-      tag: "0.160.0"
+      tag: "0.164.0"
     featureGatesMap:
       operator.networkpolicy: false
       operand.networkpolicy: false
