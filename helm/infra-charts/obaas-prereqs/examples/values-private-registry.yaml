@@ -110,17 +110,17 @@ external-secrets:
   # Uncomment to override the default image repository
   image:
     repository: "myregistry.example.com/external-secrets/external-secrets"
-    tag: "v2.10.0"
+    tag: "v2.15.0"
   webhook:
     image:
       repository: myregistry.example.com/external-secrets/external-secrets
-      tag: "v2.10.0"
+      tag: "v2.15.0"
       pullPolicy: IfNotPresent
     imagePullSecrets: *imagePullSecrets
   certController:
     image:
       repository: myregistry.example.com/external-secrets/external-secrets
-      tag: "v2.10.0"
+      tag: "v2.15.0"
       pullPolicy: IfNotPresent
     imagePullSecrets: *imagePullSecrets
 
