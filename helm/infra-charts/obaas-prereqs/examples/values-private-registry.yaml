@@ -76,7 +76,7 @@ oracle-database-operator:
     registry: myregistry.example.com
     repository: database/operator
     # Specify a version tag for reproducible deployments
-    tag: "2.2.0"
+    tag: "2.3.0"
     pullPolicy: IfNotPresent
   crdConfiguration:
     image: myregistry.example.com/alpine/k8s:1.36.4

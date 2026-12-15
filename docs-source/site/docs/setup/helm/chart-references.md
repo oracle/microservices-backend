@@ -152,8 +152,8 @@ Inspect their exact README and values with:
 helm show readme helm/app-charts/signoz-dashboards
 helm show values helm/app-charts/signoz-dashboards
 
-helm show readme helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz
-helm show values helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz
+helm show readme helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.3.0.tgz
+helm show values helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.3.0.tgz
 ```
 
 The top-level `obaas` and `obaas-prereqs` values remain authoritative for

@@ -12,6 +12,8 @@
 - Update cert-manager from v1.21.2 to v1.21.3, including its security fixes, ACME ARI renewal-loop fix, stricter next-private-key Secret ownership checks, and ACME solver image inventory.
 - Update Strimzi Kafka Operator from 1.2.0 to 1.3.1 while retaining Kafka 4.3.1, and document the required v1 custom-resource and Buildah compatibility checks.
 - Update Oracle Database Observability Exporter from 2.5.0 to 2.5.3.
+- Update Coherence Operator from 3.6.0 to 3.6.2
+- Update Oracle Database Operator to 2.3.0 with the AgentFactory and ConnectionManager CRDs, updated admission webhooks and RBAC, and the DatabaseObserver v4 upgrade procedure.
 
 ## 0.0.1 - Feb 18, 2026
 

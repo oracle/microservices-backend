@@ -19,6 +19,6 @@ dependencies:
   version: 0.122.0
 - name: oracle-database-operator
   repository: file://charts/oracle-database-operator
-  version: 0.2.0
-digest: sha256:5ccb2f9f8f1e65aa0bd21c6992f020279ca35098350beddd1d4fbd2ec17d04bc
-generated: "2026-12-14T09:15:08.214709-08:00"
+  version: 0.3.0
+digest: sha256:9123c32f114881b1969566e0c76d5553cb215e2d7d02207101bab060b172b974
+generated: "2026-12-15T06:48:29.287698-08:00"

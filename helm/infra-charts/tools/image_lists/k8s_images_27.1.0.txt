@@ -9,7 +9,7 @@ container-registry.oracle.com/database/microtx-console:26.1.2
 container-registry.oracle.com/database/microtx-coordinator:26.1.2
 container-registry.oracle.com/database/microtx-workflow:26.1.2
 container-registry.oracle.com/database/observability-exporter:2.5.3
-container-registry.oracle.com/database/operator:2.2.0
+container-registry.oracle.com/database/operator:2.3.0
 container-registry.oracle.com/database/sqlcl:26.3.2
 container-registry.oracle.com/middleware/coherence-ce:25.03.2
 container-registry.oracle.com/middleware/coherence-operator:3.6.2

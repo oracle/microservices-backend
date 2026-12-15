@@ -74,7 +74,7 @@ jobs:
           helm repo add --force-update coherence https://oracle.github.io/coherence-operator/charts
           helm repo add --force-update opentelemetry https://open-telemetry.github.io/opentelemetry-helm-charts
           helm dependency build "$CHART_DIR"
-          operator_archive="$PREREQS_CHART_DIR/charts/oracle-database-operator-0.2.0.tgz"
+          operator_archive="$PREREQS_CHART_DIR/charts/oracle-database-operator-0.3.0.tgz"
           if [ ! -f "$operator_archive" ]; then
             echo "::error::oracle-database-operator chart archive is missing"
             exit 1

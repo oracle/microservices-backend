@@ -43,6 +43,6 @@ dependencies:
     repository: https://open-telemetry.github.io/opentelemetry-helm-charts
     condition: opentelemetry-operator.enabled
   - name: oracle-database-operator
-    version: "0.2.0"
+    version: "0.3.0"
     repository: "file://charts/oracle-database-operator"
     condition: oracle-database-operator.enabled
