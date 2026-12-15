@@ -4,7 +4,7 @@
 
 - Remove the bundled ingress-nginx controller, APISIX Ingress, and controller dashboard. Envoy Gateway remains enabled by default.
 - Require Kubernetes 1.36–1.37 for `obaas` and `obaas-prereqs`.
-- Integrate the refreshed Oracle Database Operator 0.2.0 chart for operator 2.2.0, with strict values validation, `namespaceOverride`, a dedicated ServiceAccount, and release-specific cluster RBAC and webhook names.
+- Bundle Oracle Database Operator 2.3.0 with chart 0.3.0, the AgentFactory and ConnectionManager CRDs, updated admission webhooks and RBAC, and a pre-upgrade hook for retired DatabaseObserver webhooks. The chart supports strict values validation, `namespaceOverride`, a dedicated ServiceAccount, and release-specific cluster RBAC and webhook names.
 - Improve APISIX Eureka discovery resilience by configuring direct endpoints for all three Eureka replicas and increasing registry send and read timeouts.
 - Keep Eureka Jetty connections open for 90 seconds by default, longer than APISIX/OpenResty's pooled connection lifetime, to avoid intermittent registry refresh failures caused by stale keepalive connections.
 - Automatically register the required APISIX `opentelemetry` plugin_metadata via a sidecar container in the APISIX pod, eliminating the manual admin-API curl workaround and the recurring "plugin_metadata is required" warning.
@@ -12,6 +12,7 @@
 - Update cert-manager from v1.21.2 to v1.21.3, including its security fixes, ACME ARI renewal-loop fix, stricter next-private-key Secret ownership checks, and ACME solver image inventory.
 - Update Strimzi Kafka Operator from 1.2.0 to 1.3.1 while retaining Kafka 4.3.1, and document the required v1 custom-resource and Buildah compatibility checks.
 - Update Oracle Database Observability Exporter from 2.5.0 to 2.5.3.
+- Update Coherence Operator from 3.6.0 to 3.6.2
 - Update OpenTelemetry Operator to 0.164.0 with Helm chart 0.130.0, Kubernetes Collector 0.164.0, and Java auto-instrumentation 2.34.0. The Operator no longer serves `OpenTelemetryCollector` resources via `v1alpha1`.
 
 ## 0.0.1 - Feb 18, 2026

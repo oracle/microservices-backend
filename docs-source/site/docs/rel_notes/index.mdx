@@ -50,7 +50,7 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 
 * Kubernetes 1.36 and 1.37 are supported by the OBaaS charts.
 * OBaaS uses the upstream Envoy Gateway Helm chart v1.10.1. Before upgrading an existing release, [update the Envoy Gateway CRDs](../upgrade/index.mdx#4-update-envoy-gateway-crds) if OBaaS manages them.
-* The Oracle Database Operator chart is refreshed to chart version 0.2.0 and operator version 2.2.0, with strict values validation, namespace overrides, a dedicated ServiceAccount, release-specific cluster RBAC, and release-specific webhook names.
+* The bundled Oracle Database Operator is updated to 2.3.0 with Helm chart 0.3.0. It adds the AgentFactory and ConnectionManager CRDs and updates admission webhooks and RBAC. Before upgrading, [update the operator CRDs](../upgrade/index.mdx#oracle-database-operator).
 * Oracle Database Observability Exporter is updated to version 2.5.3.
 * Apache APISIX is updated to version 3.21.0 with Helm chart 3.1.0. The chart now uses non-public, Secret-backed Admin API credentials. See [Upgrade Apache APISIX](../platform/apacheapisix/upgrade.md).
 * cert-manager is updated to v1.21.3, including security updates, an ACME Renewal Information loop fix, and stricter ownership checks for next-private-key Secrets.
@@ -125,7 +125,7 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr><th scope="row">OpenTelemetry Operator</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator</code></td><td>0.164.0</td></tr>
     <tr><th scope="row">OpenTelemetry Target Allocator</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/target-allocator</code></td><td>0.164.0</td></tr>
     <tr><th scope="row">Oracle Database Free</th><td><code>container-registry.oracle.com/database/free</code></td><td>23.26.3.0</td></tr>
-    <tr><th scope="row">Oracle Database Operator</th><td><code>container-registry.oracle.com/database/operator</code></td><td>2.2.0</td></tr>
+    <tr><th scope="row">Oracle Database Operator</th><td><code>container-registry.oracle.com/database/operator</code></td><td>2.3.0</td></tr>
     <tr><th scope="row">Oracle Linux (SigNoz setup)</th><td><code>container-registry.oracle.com/os/oraclelinux</code></td><td>9</td></tr>
     <tr><th scope="row">PostgreSQL</th><td><code>docker.io/library/postgres</code></td><td>15</td></tr>
     <tr><th scope="row">SigNoz</th><td><code>docker.io/signoz/signoz</code></td><td>v0.153.0</td></tr>

@@ -59,15 +59,47 @@ kubectl wait --for=condition=Established --timeout=5m \
 
 ### Oracle Database Operator
 
+Check the stored DatabaseObserver API versions before applying the new CRDs:
+
+```bash
+kubectl get crd databaseobservers.observability.oracle.com \
+  -o jsonpath='{.status.storedVersions}{"\n"}'
+```
+
+Version 2.3.0 serves DatabaseObserver only at `observability.oracle.com/v4`.
+Update manifests and clients to use `v4`. If `status.storedVersions` contains
+`v1` or `v1alpha1`, complete the
+[Kubernetes storage version migration](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning/#upgrade-existing-objects-to-a-new-stored-version)
+before continuing. Review the
+[OrdsSrvs 2.3 changes](https://github.com/oracle/oracle-database-operator/blob/2.3.0/docs/ordsservices/README.md#version-23)
+if you use that resource.
+
+During `helm upgrade`, the pre-upgrade hook removes the retired DatabaseObserver
+`v1` and `v1alpha1` entries from the release's mutating and validating webhook
+configurations. This lets Helm update the webhook configurations when
+cert-manager owns their CA bundles. For an operator configured with
+`oracle-database-operator.rbac.create=false`, have the RBAC owner remove the
+four named entries below after the CRD serves and stores only `v4`:
+
+- Mutating webhook configuration: `mdatabaseobserverv1.kb.io` and `mdatabaseobserverv1alpha1.kb.io`
+- Validating webhook configuration: `vdatabaseobserverv1.kb.io` and `vdatabaseobserverv1alpha1.kb.io`
+
+If `helm get manifest` for the prerequisites release lists Oracle Database
+Operator CRDs, complete the retention transition in the packaged
+`CRD-MIGRATION.md` before upgrading. Helm needs the retention annotation in
+the saved release manifest to preserve those CRDs and their custom resources.
+
 Set `OBAAS_OPERATOR_NAMESPACE` to the namespace that hosts the operator webhook
 and its certificate, such as `obaas-system`. Run this before upgrading the
-prerequisites chart.
+prerequisites chart. If your saved values explicitly pin the operator image,
+update `oracle-database-operator.image.tag` to `2.3.0` and update any image
+digest override to the corresponding 2.3.0 digest.
 
 ```bash
 export OBAAS_OPERATOR_NAMESPACE='<platform-system-namespace>'
 OBAAS_CRD_WORKDIR=$(mktemp -d)
 
-tar -xzf helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz \
+tar -xzf helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.3.0.tgz \
   -C "$OBAAS_CRD_WORKDIR" \
   oracle-database-operator/crds oracle-database-operator/CRD-MIGRATION.md &&
 sed "s/oracle-database-operator-system/$OBAAS_OPERATOR_NAMESPACE/g" \
