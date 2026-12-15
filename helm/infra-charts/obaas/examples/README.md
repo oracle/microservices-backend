@@ -47,20 +47,39 @@ Configure OBaaS to use an existing OCI Autonomous Database (ADB-S) instead of de
 **Use case:** Production deployments using a pre-provisioned OCI Autonomous Database
 
 **Prerequisites:**
-1. Obtain an OCI API Key and create the k8s configmap/secret:
+
+1. Obtain an OCI API Key and create the Kubernetes ConfigMap and Secret:
+
 ```bash
 python3 tools/oci_config.py --namespace NAMESPACE [--config CONFIG] [--profile PROFILE]
 ```
 
-2. Create the privileged authentication secret for the ADMIN user:
-```bash
-kubectl -n NAMESPACE create secret generic db-priv-authn \
-  --from-literal=username=ADMIN \
-  --from-literal=password=<ADMIN PASSWORD> \
-  --from-literal=service=<DBNAME>_TP
-```
+2. Choose one database credential mode:
+
+   - To let the chart create or reconcile the application user, create the privileged authentication Secret for the `ADMIN` user:
+
+     ```bash
+     kubectl -n NAMESPACE create secret generic db-priv-authn \
+       --from-literal=username=ADMIN \
+       --from-literal=password=<ADMIN PASSWORD> \
+       --from-literal=service=<DBNAME>_TP
+     ```
+
+     Keep `database.privAuthN.secretName: db-priv-authn` in `values-existing-adb.yaml`. You can optionally provide `database.authN.secretName`; otherwise the chart generates the application-user credentials.
+
+   - To use a fully provisioned application user, create its authentication Secret:
+
+     ```bash
+     kubectl -n NAMESPACE create secret generic db-authn \
+       --from-literal=username=OBAAS_USER \
+       --from-literal=password=<APPLICATION USER PASSWORD> \
+       --from-literal=service=<DBNAME>_TP
+     ```
+
+     Remove `database.privAuthN.secretName` from the prepared values and set `database.authN.secretName: db-authn`. The chart skips its privileged database initialization Job, so ensure the user already has the required privileges, quota, and schema objects.
 
 **Installation:**
+
 ```bash
 helm upgrade --install obaas . \
   -n NAMESPACE \

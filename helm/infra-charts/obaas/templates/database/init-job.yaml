@@ -4,8 +4,9 @@
 
 # Database Initialization Job
 # For container database types the same init steps run inside the database pod;
-# skip this external job to avoid redundant execution.
-{{- if and .Values.database (ne (include "obaas.database.isContainerDB" .) "true") }}
+# skip this external job to avoid redundant execution. For external databases,
+# render the Job only when privileged credentials opt in to initialization.
+{{- if and .Values.database (ne (include "obaas.database.isContainerDB" .) "true") (eq (include "obaas.database.shouldInitialize" .) "true") }}
 apiVersion: batch/v1
 kind: Job
 metadata:

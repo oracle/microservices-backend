@@ -763,7 +763,8 @@ database:
 
   # Privileged User Authentication (for database initialization)
   # This is the ADMIN (ADB) or SYSTEM (non-ADB) user that creates the application user
-  # ADB-S and OTHER: REQUIRED for these pre-created databases
+  # ADB-S and OTHER: OPTIONAL; providing secretName enables database initialization.
+  # If omitted, initialization is skipped and authN.secretName is required.
   # SIDB-FREE, ADB-FREE: OPTIONAL; If not provided, a secret will be auto-generated with random password.
   privAuthN:
     # Name of Secret containing privileged user credentials
@@ -780,7 +781,8 @@ database:
     # Namespace containing application user secret (secretName)
     # secretNamespace: ""
     # Name of Secret containing the authentication/connection details
-    # If not provided, a secret will be auto-generated with random password
+    # If not provided, a secret will be auto-generated when the chart initializes the database user.
+    # Required for ADB-S and OTHER when privAuthN.secretName is omitted.
     # secretName: ""
     # Override default key names in the secret (defaults: username, password, service)
     # usernameKey: "username"

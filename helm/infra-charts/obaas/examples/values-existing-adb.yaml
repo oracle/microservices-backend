@@ -44,9 +44,15 @@ database:
     repository: ""
     tag: ""
 
+  # Providing privileged credentials enables application-user initialization.
+  # To use an application user provisioned outside this chart, omit privAuthN
+  # and set authN.secretName instead.
   privAuthN:
     # Name of Secret containing privileged user credentials
     secretName: "db-priv-authn"
+
+  # authN:
+  #   secretName: "db-authn"
 
   # For ADB-S: OCI Autonomous Database OCID (exclude for SIDB-FREE/ADB-FREE/OTHER)
   oci:

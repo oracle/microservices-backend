@@ -74,14 +74,20 @@ database:
     service_name: "mydb_pdb1.somewhere.oraclevcn.com"
 
   # Privileged User Authentication (for database initialization)
-  # Required for SIDB-FREE, ADB-FREE, ADB-S, OTHER when database initialization is needed
-  # This is the ADMIN (ADB) or SYSTEM (SIDB) user that creates the application user
+  # This is a privileged non-ADB user, such as SYSTEM, that creates the application user.
+  # Omit privAuthN and provide authN.secretName when the application user and its
+  # required privileges and schema objects were provisioned outside this chart.
   privAuthN:
     # Name of Secret containing privileged user credentials
-    # If not provided, a secret will be auto-generated with random password
     secretName: "obaas-db-priv-authn"
     # Namespace of the privileged user secret
     secretNamespace: "obaas-dev"
     # Override default key names in the secret (defaults: username, password)
     # usernameKey: "username"
     # passwordKey: "password"
+
+  # Existing Application User Authentication/Connection Details
+  # Required when privAuthN.secretName is omitted.
+  # authN:
+  #   secretName: "obaas-db-authn"
+  #   secretNamespace: "obaas-dev"

@@ -106,7 +106,7 @@ spec:
         volumeMounts:
         - name: alert-log
           mountPath: /log
-{{- if .Values.database.privAuthN }}
+{{- if eq (include "obaas.database.hasPrivAuthN" .) "true" }}
       initContainers:
         - name: wait-for-connect
           image: {{ .Values.database.sqlcl.image.repository }}:{{ .Values.database.sqlcl.image.tag }}

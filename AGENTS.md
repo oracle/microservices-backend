@@ -128,13 +128,16 @@ Collect:
 - Database type.
 - Host, port, and service name, or a full DSN, for `OTHER`.
 - Autonomous Database OCID for external Autonomous Database deployments.
-- Privileged database username and password, usually `ADMIN` for ADB or `SYSTEM` for non-ADB.
-- Application user choice, usually auto-created as `OBAAS_USER` unless a pre-existing application user secret is supplied.
+- Privileged database username and password, usually `ADMIN` for ADB or `SYSTEM` for non-ADB, when the chart will initialize the application user.
+- Application user choice and credentials when the user is provisioned outside the chart; otherwise the chart creates `OBAAS_USER` by default.
 - Network reachability from the Kubernetes cluster to the database.
 
-For external databases, the privileged user must be able to create the application user and grant the required runtime permissions. For non-ADB databases, verify the required grantable access to database monitoring views and queue packages before installing.
+For external databases, choose one credential mode:
 
-Required `OTHER` database privileges:
+- To let the chart create or reconcile the application user, provide `database.privAuthN.secretName`. The privileged user must be able to create the application user and grant the required runtime permissions. For non-ADB databases, verify the required grantable access to database monitoring views and queue packages before installing.
+- To use a fully provisioned application user, omit `database.privAuthN.secretName` and provide `database.authN.secretName`. The chart skips its privileged database initialization Job, so the user must already have the required privileges, quota, and schema objects.
+
+Required privileged-user grants for chart-managed `OTHER` initialization:
 
 ```sql
 SELECT WITH GRANT OPTION on:
@@ -241,7 +244,7 @@ Ask and record answers for these decisions:
 - Has `obaas-prereqs` already been installed in this cluster?
 - Is cert-manager already installed and healthy?
 - Which database mode will be used: `SIDB-FREE`, `ADB-FREE`, `ADB-S`, or `OTHER`?
-- For external database modes, have Kubernetes secrets been created for privileged and optional application credentials?
+- For external database modes, will the chart initialize the application user from `privAuthN`, or will it use a fully provisioned user from `authN`?
 - Which external access path should be configured? Choose Envoy Gateway, OCI Native Ingress, another existing controller, or port forwarding.
 - Will multiple OBaaS tenants share the cluster?
 - Are all images pulled from public registries, or is a private registry required?
@@ -418,6 +421,17 @@ database:
     configMapName: "oci-config"
 ```
 
+This example enables chart-managed application-user initialization by providing `privAuthN.secretName`. To use a fully provisioned application user instead, omit `privAuthN` and provide:
+
+```yaml
+database:
+  type: "ADB-S"
+  authN:
+    secretName: "<db-name>-db-authn"
+```
+
+When `privAuthN.secretName` is omitted, the chart skips its privileged database initialization Job. Ensure the application user already has the required privileges, quota, and schema objects.
+
 Use `database.privAuthN.secretNamespace` when the privileged credential secret is stored in a namespace other than the OBaaS release namespace.
 
 Prepare OCI API key resources. Python 3.12 or later is required for the helper:
@@ -431,7 +445,7 @@ python3 tools/oci_config.py --namespace <application-namespace> \
 
 Alternatively, use OKE Workload Identity instead of API key authentication when the cluster and OCI IAM policies are configured for it. Do not set `database.oci_config.oke`; that placeholder is not consumed by the chart templates. In a Workload Identity setup, omit or leave empty `database.oci_config.keySecretName` and `database.oci_config.configMapName`, and ensure the Oracle Database Operator pod receives credentials through the cluster's IAM binding or instance principal configuration.
 
-Create the privileged `ADMIN` secret:
+For chart-managed application-user initialization, create the privileged `ADMIN` secret:
 
 ```bash
 kubectl -n <application-namespace> create secret generic <db-name>-db-priv-authn \
@@ -440,7 +454,7 @@ kubectl -n <application-namespace> create secret generic <db-name>-db-priv-authn
   --from-literal=service=<db-name>_tp
 ```
 
-Optionally create an application user secret:
+Optionally create an application user secret when chart-managed initialization is enabled. For a fully provisioned application user, this secret is required:
 
 ```bash
 kubectl -n <application-namespace> create secret generic <db-name>-db-authn \
@@ -470,9 +484,22 @@ database:
     # secretNamespace: "<secret-namespace>"
 ```
 
+This example enables chart-managed application-user initialization. To use a fully provisioned application user instead, omit `privAuthN` and provide:
+
+```yaml
+database:
+  type: "OTHER"
+  other:
+    dsn: "<db-host>:1521/<service-name>"
+  authN:
+    secretName: "<db-name>-db-authn"
+```
+
+When `privAuthN.secretName` is omitted, the chart skips its privileged database initialization Job. Ensure the application user already has the required privileges, quota, and schema objects.
+
 Use `database.privAuthN.secretNamespace` when the privileged credential secret is stored in a namespace other than the OBaaS release namespace.
 
-Create the privileged non-ADB secret:
+For chart-managed application-user initialization, create the privileged non-ADB secret:
 
 ```bash
 kubectl -n <application-namespace> create secret generic <db-name>-db-priv-authn \
@@ -483,7 +510,7 @@ kubectl -n <application-namespace> create secret generic <db-name>-db-priv-authn
 
 Use `dsn` instead of `host`, `port`, and `service_name` when the operator supplies a full connect string.
 
-Before installing with `database.type: OTHER`, verify the privileged user has the `SELECT WITH GRANT OPTION` and `EXECUTE WITH GRANT OPTION` privileges listed in the Oracle Database prerequisites section above.
+Before installing with `database.type: OTHER` and chart-managed initialization, verify the privileged user has the `SELECT WITH GRANT OPTION` and `EXECUTE WITH GRANT OPTION` privileges listed in the Oracle Database prerequisites section above. For a fully provisioned application user, grant the corresponding runtime access directly before installing.
 
 ### Cluster Access Values
 
@@ -899,7 +926,7 @@ helm upgrade --install <app-release> helm/infra-charts/obaas \
   --set database.authN.secretName=<app-user-secret>
 ```
 
-If no pre-created application user secret is used, omit `--set database.authN.secretName=<app-user-secret>`.
+For chart-managed initialization, `database.privAuthN.secretName` is required and `database.authN.secretName` is optional. To use a fully provisioned application user, remove `privAuthN.secretName` from the prepared values and set `database.authN.secretName=<app-user-secret>`; the chart then skips its privileged database initialization Job.
 
 Existing non-ADB database example:
 
