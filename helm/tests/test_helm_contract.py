@@ -145,11 +145,24 @@ def test_invalid_signoz_upgrade_stage_is_rejected():
     assert "/signozUpgrade/stage" in result.stderr
 
 
-def test_other_database_requires_privileged_secret():
-    result = _render("database.type=OTHER", "database.other.dsn=db.example:1521/service")
+def test_other_database_requires_application_or_privileged_secret():
+    missing_credentials = _render("database.type=OTHER", "database.other.dsn=db.example:1521/service")
 
-    assert result.returncode != 0
-    assert "privAuthN.secretName is REQUIRED" in result.stderr
+    assert missing_credentials.returncode != 0
+    assert "authN.secretName is REQUIRED when privAuthN.secretName is not specified" in missing_credentials.stderr
+
+    preprovisioned_user = _render(
+        "database.type=OTHER",
+        "database.other.dsn=db.example:1521/service",
+        "database.authN.secretName=application-db-authn",
+    )
+
+    assert preprovisioned_user.returncode == 0, preprovisioned_user.stderr
+    assert not any(
+        name.startswith("contract-obaas-run-sql")
+        for name in _resource_names(preprovisioned_user.stdout, "Job")
+    )
+    assert "contract-obaas-db-init" not in _resource_names(preprovisioned_user.stdout, "ConfigMap")
 
 
 def test_oci_existing_config_cannot_mix_inline_values():
