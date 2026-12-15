@@ -38,9 +38,10 @@ docker.io/signoz/signoz-otel-collector:v0.166.0
 docker.io/signoz/signoz:v0.153.0
 docker.io/signoz/zookeeper:3.8.4
 ghcr.io/external-secrets/external-secrets:v2.10.0
-ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.30.0
-ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.158.0
-ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s:0.160.0
+ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0
+ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.164.0
+ghcr.io/open-telemetry/opentelemetry-operator/target-allocator:0.164.0
+ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s:0.164.0
 quay.io/jetstack/cert-manager-acmesolver:v1.21.3
 quay.io/jetstack/cert-manager-cainjector:v1.21.3
 quay.io/jetstack/cert-manager-controller:v1.21.3

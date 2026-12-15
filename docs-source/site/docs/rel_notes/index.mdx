@@ -55,6 +55,7 @@ The OBaaS {OBAAS_VERSION} Helm charts use the following chart and application ve
 * Apache APISIX is updated to version 3.21.0 with Helm chart 3.1.0. The chart now uses non-public, Secret-backed Admin API credentials. See [Upgrade Apache APISIX](../platform/apacheapisix/upgrade.md).
 * cert-manager is updated to v1.21.3, including security updates, an ACME Renewal Information loop fix, and stricter ownership checks for next-private-key Secrets.
 * Strimzi Kafka Operator is updated from 1.2.0 to 1.3.1 while Kafka remains at 4.3.1. Existing pre-`v1` custom resources and Kaniko-based KafkaConnect builds require migration. See [Upgrade the Strimzi Kafka Operator](../platform/strimzi_operator/upgrade.md).
+* OpenTelemetry Operator and its default Kubernetes Collector image are updated to 0.164.0, with Operator Helm chart 0.130.0 and Java auto-instrumentation 2.34.0. Existing `OpenTelemetryCollector` manifests and clients that use `v1alpha1` must move to `v1beta1`. See the [OpenTelemetry Operator upgrade guidance](../upgrade/index.mdx#opentelemetry-operator).
 * APISIX service discovery uses direct endpoints for all three Eureka replicas and increased registry timeouts. Eureka keeps Jetty connections open longer than the APISIX/OpenResty pooled connection lifetime to avoid stale keepalive connections.
 * The APISIX pod automatically registers the required OpenTelemetry plugin metadata.
 * Fresh installations use SigNoz v0.153.0 from Helm chart 1.0.1 and ClickHouse Keeper as the default coordination store.
@@ -119,9 +120,10 @@ The following table lists container images for OBaaS {OBAAS_VERSION} (sorted alp
     <tr><th scope="row">OBaaS Admin Server</th><td><code>container-registry.oracle.com/obaas/admin-server</code></td><td>27.1.0</td></tr>
     <tr><th scope="row">Observability Exporter</th><td><code>container-registry.oracle.com/database/observability-exporter</code></td><td>2.5.3</td></tr>
     <tr><th scope="row">OpenTelemetry Collector Contrib</th><td><code>docker.io/otel/opentelemetry-collector-contrib</code></td><td>0.160.0</td></tr>
-    <tr><th scope="row">OpenTelemetry Collector Kubernetes</th><td><code>ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s</code></td><td>0.160.0</td></tr>
-    <tr><th scope="row">OpenTelemetry Java Autoinstrumentation</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java</code></td><td>2.30.0</td></tr>
-    <tr><th scope="row">OpenTelemetry Operator</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator</code></td><td>0.158.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Collector Kubernetes</th><td><code>ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s</code></td><td>0.164.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Java Autoinstrumentation</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java</code></td><td>2.34.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Operator</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator</code></td><td>0.164.0</td></tr>
+    <tr><th scope="row">OpenTelemetry Target Allocator</th><td><code>ghcr.io/open-telemetry/opentelemetry-operator/target-allocator</code></td><td>0.164.0</td></tr>
     <tr><th scope="row">Oracle Database Free</th><td><code>container-registry.oracle.com/database/free</code></td><td>23.26.3.0</td></tr>
     <tr><th scope="row">Oracle Database Operator</th><td><code>container-registry.oracle.com/database/operator</code></td><td>2.2.0</td></tr>
     <tr><th scope="row">Oracle Linux (SigNoz setup)</th><td><code>container-registry.oracle.com/os/oraclelinux</code></td><td>9</td></tr>
