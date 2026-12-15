@@ -90,9 +90,9 @@ These cluster-singleton dependencies are declared by
     </tr>
     <tr>
       <th scope="row"><code>external-secrets</code></th>
-      <td>2.10.0</td>
-      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.10.0/deploy/charts/external-secrets/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.10.0/deploy/charts/external-secrets/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>2.15.0</td>
+      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.15.0/deploy/charts/external-secrets/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.15.0/deploy/charts/external-secrets/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>kube-state-metrics</code></th>

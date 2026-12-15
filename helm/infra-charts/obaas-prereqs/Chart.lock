@@ -1,7 +1,7 @@
 dependencies:
 - name: external-secrets
   repository: https://charts.external-secrets.io
-  version: 2.10.0
+  version: 2.15.0
 - name: metrics-server
   repository: https://kubernetes-sigs.github.io/metrics-server/
   version: 3.14.0
@@ -20,5 +20,5 @@ dependencies:
 - name: oracle-database-operator
   repository: file://charts/oracle-database-operator
   version: 0.3.0
-digest: sha256:4d636c5c11fffc8e52be941c27f2d9400166e0252fec9b8d4f68a2b85f47362a
-generated: "2026-12-15T07:57:38.681055-08:00"
+digest: sha256:c4e2b008cf05478000ba454c017dabebf089c7813bf5e663e73860c2aad593c1
+generated: "2026-12-15T08:21:52.982497-08:00"

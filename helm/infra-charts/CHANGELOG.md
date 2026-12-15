@@ -2,6 +2,7 @@
 
 ## Unreleased (27.1.0)
 
+- Update External Secrets Operator and its Helm chart from 2.10.0 to 2.15.0.
 - Remove the bundled ingress-nginx controller, APISIX Ingress, and controller dashboard. Envoy Gateway remains enabled by default.
 - Require Kubernetes 1.36–1.37 for `obaas` and `obaas-prereqs`.
 - Bundle Oracle Database Operator 2.3.0 with chart 0.3.0, the AgentFactory and ConnectionManager CRDs, updated admission webhooks and RBAC, and a pre-upgrade hook for retired DatabaseObserver webhooks. The chart supports strict values validation, `namespaceOverride`, a dedicated ServiceAccount, and release-specific cluster RBAC and webhook names.
