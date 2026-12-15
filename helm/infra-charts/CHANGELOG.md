@@ -13,6 +13,7 @@
 - Update Strimzi Kafka Operator from 1.2.0 to 1.3.1 while retaining Kafka 4.3.1, and document the required v1 custom-resource and Buildah compatibility checks.
 - Update Oracle Database Observability Exporter from 2.5.0 to 2.5.3.
 - Update Coherence Operator from 3.6.0 to 3.6.2
+- Update OpenTelemetry Operator to 0.164.0 with Helm chart 0.130.0, Kubernetes Collector 0.164.0, and Java auto-instrumentation 2.34.0. The Operator no longer serves `OpenTelemetryCollector` resources via `v1alpha1`.
 
 ## 0.0.1 - Feb 18, 2026
 

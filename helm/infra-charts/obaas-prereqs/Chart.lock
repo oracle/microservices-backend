@@ -16,9 +16,9 @@ dependencies:
   version: 3.6.2
 - name: opentelemetry-operator
   repository: https://open-telemetry.github.io/opentelemetry-helm-charts
-  version: 0.122.0
+  version: 0.130.0
 - name: oracle-database-operator
   repository: file://charts/oracle-database-operator
   version: 0.3.0
-digest: sha256:9123c32f114881b1969566e0c76d5553cb215e2d7d02207101bab060b172b974
-generated: "2026-12-15T06:48:29.287698-08:00"
+digest: sha256:4d636c5c11fffc8e52be941c27f2d9400166e0252fec9b8d4f68a2b85f47362a
+generated: "2026-12-15T07:57:38.681055-08:00"

@@ -115,6 +115,22 @@ kubectl wait --for=condition=Established --timeout=5m \
   -f "$OBAAS_CRD_WORKDIR/crds-keep.yaml"
 ```
 
+### OpenTelemetry Operator
+
+Before upgrading to OpenTelemetry Operator 0.164.0, move `OpenTelemetryCollector`
+manifests and clients to `opentelemetry.io/v1beta1`. In manifests, convert
+`spec.config` from a YAML string to a structured object. Check the CRD's
+`status.storedVersions` and migrate any objects still stored as `v1alpha1`
+while the existing operator and its conversion webhook are available. The
+prerequisites chart updates the CRDs it owns during the Helm upgrade. If you
+manage them separately, coordinate the update with their owner. See the
+[upstream upgrade guide](https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.130.0/charts/opentelemetry-operator/UPGRADING.md#0129x-to-01300).
+
+If you use .NET 8 or .NET 9 auto-instrumentation, set `spec.dotnet.image` on
+the `Instrumentation` resource to a compatible image before the upgrade. The
+[Operator release notes](https://github.com/open-telemetry/opentelemetry-operator/releases/tag/v0.164.0)
+give a compatible image tag.
+
 ## 3. Upgrade prerequisites
 
 ```bash
