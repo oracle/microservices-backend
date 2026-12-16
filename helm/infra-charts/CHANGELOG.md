@@ -11,6 +11,7 @@
 - Update Apache APISIX from 3.18.0 to 3.21.0 and its Helm chart from 2.17.0 to 3.1.0, replace the public default Admin API keys with retained Secret-backed credentials, and keep the OpenTelemetry metadata sidecar compatible with the new credential model.
 - Update cert-manager from v1.21.2 to v1.21.3, including its security fixes, ACME ARI renewal-loop fix, stricter next-private-key Secret ownership checks, and ACME solver image inventory.
 - Update Strimzi Kafka Operator from 1.2.0 to 1.3.1 while retaining Kafka 4.3.1, and document the required v1 custom-resource and Buildah compatibility checks.
+- Allow `ADB-S` and `OTHER` deployments to use a fully provisioned application user through `database.authN.secretName` without privileged database credentials. When `database.privAuthN.secretName` is omitted, the chart skips its privileged database initialization Job.
 - Update Oracle Database Observability Exporter from 2.5.0 to 2.5.3.
 
 ## 0.0.1 - Feb 18, 2026
