@@ -37,7 +37,7 @@ of an OBaaS-managed namespace.
 
 ### Step 1: Create the Kafka Cluster YAML
 
-Create a file named `kafka-cluster.yaml`. This defines a single-node KRaft-based cluster suitable for development and testing:
+Create a file named `kafka-cluster.yaml` with the following three-node KRaft cluster configuration:
 
 ```yaml
 apiVersion: kafka.strimzi.io/v1
