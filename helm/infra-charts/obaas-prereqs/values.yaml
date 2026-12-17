@@ -36,7 +36,7 @@ oracle-database-operator:
     registry: container-registry.oracle.com
     repository: database/operator
     # Specify a version tag for reproducible deployments
-    tag: "2.2.0"
+    tag: "2.3.0"
     pullPolicy: IfNotPresent
   crdConfiguration:
     image: docker.io/alpine/k8s:1.36.4
@@ -109,7 +109,7 @@ coherence-operator:
   image:
     registry: "container-registry.oracle.com/middleware"
     name: "coherence-operator"
-    tag: "3.6.0"
+    tag: "3.6.2"
   # Default Coherence image for applications
   defaultCoherenceImage:
     registry: "container-registry.oracle.com/middleware"
@@ -132,7 +132,7 @@ opentelemetry-operator:
     # Pin the collector operand independently from the operator version.
     collectorImage:
       repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
-      tag: "0.160.0"
+      tag: "0.164.0"
     featureGatesMap:
       operator.networkpolicy: false
       operand.networkpolicy: false

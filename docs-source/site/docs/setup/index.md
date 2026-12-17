@@ -40,7 +40,9 @@ Choose your preferred deployment method for OBaaS based on your requirements and
 
 **Prerequisites:**
 
-- OCI tenancy with appropriate quotas and permissions
+- An OCI tenancy with the required service quotas and [OCI IAM policies](./cloud/oci.mdx#policies).
+
+See the [OCI deployment guide](./cloud/oci.mdx) for Resource Manager and local OpenTofu or Terraform instructions.
 
 To use this approach, click on this button to get started:
 

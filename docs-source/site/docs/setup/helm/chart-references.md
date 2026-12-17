@@ -84,15 +84,15 @@ These cluster-singleton dependencies are declared by
   <tbody>
     <tr>
       <th scope="row"><code>coherence-operator</code></th>
-      <td>3.6.0</td>
-      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.6.0/helm-charts/coherence-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.6.0/helm-charts/coherence-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>3.6.2</td>
+      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.6.2/helm-charts/coherence-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/oracle/coherence-operator/blob/v3.6.2/helm-charts/coherence-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>external-secrets</code></th>
-      <td>2.10.0</td>
-      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.10.0/deploy/charts/external-secrets/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.10.0/deploy/charts/external-secrets/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>2.15.0</td>
+      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.15.0/deploy/charts/external-secrets/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/external-secrets/external-secrets/blob/helm-chart-2.15.0/deploy/charts/external-secrets/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>kube-state-metrics</code></th>
@@ -108,9 +108,9 @@ These cluster-singleton dependencies are declared by
     </tr>
     <tr>
       <th scope="row"><code>opentelemetry-operator</code></th>
-      <td>0.122.0</td>
-      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.122.0/charts/opentelemetry-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
-      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.122.0/charts/opentelemetry-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
+      <td>0.130.0</td>
+      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.130.0/charts/opentelemetry-operator/README.md" target="_blank" rel="noopener noreferrer">README</a></td>
+      <td><a href="https://github.com/open-telemetry/opentelemetry-helm-charts/blob/opentelemetry-operator-0.130.0/charts/opentelemetry-operator/values.yaml" target="_blank" rel="noopener noreferrer">values.yaml</a></td>
     </tr>
     <tr>
       <th scope="row"><code>oracle-database-operator</code></th>
@@ -152,8 +152,8 @@ Inspect their exact README and values with:
 helm show readme helm/app-charts/signoz-dashboards
 helm show values helm/app-charts/signoz-dashboards
 
-helm show readme helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz
-helm show values helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.2.0.tgz
+helm show readme helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.3.0.tgz
+helm show values helm/infra-charts/obaas-prereqs/charts/oracle-database-operator-0.3.0.tgz
 ```
 
 The top-level `obaas` and `obaas-prereqs` values remain authoritative for

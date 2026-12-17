@@ -1,7 +1,7 @@
 dependencies:
 - name: external-secrets
   repository: https://charts.external-secrets.io
-  version: 2.10.0
+  version: 2.15.0
 - name: metrics-server
   repository: https://kubernetes-sigs.github.io/metrics-server/
   version: 3.14.0
@@ -13,12 +13,12 @@ dependencies:
   version: 1.3.1
 - name: coherence-operator
   repository: https://oracle.github.io/coherence-operator/charts
-  version: 3.6.0
+  version: 3.6.2
 - name: opentelemetry-operator
   repository: https://open-telemetry.github.io/opentelemetry-helm-charts
-  version: 0.122.0
+  version: 0.130.0
 - name: oracle-database-operator
   repository: file://charts/oracle-database-operator
-  version: 0.2.0
-digest: sha256:fb90ca20461629f962433f68300432f74179a3b87216590c29a0dab989693282
-generated: "2026-12-11T14:08:21.2566-06:00"
+  version: 0.3.0
+digest: sha256:c4e2b008cf05478000ba454c017dabebf089c7813bf5e663e73860c2aad593c1
+generated: "2026-12-15T08:21:52.982497-08:00"

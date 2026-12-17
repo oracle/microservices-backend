@@ -18,7 +18,7 @@ appVersion: "27.1.0"
 # SubCharts - Cluster-scoped singleton infrastructure
 dependencies:
   - name: external-secrets
-    version: "2.10.0"
+    version: "2.15.0"
     repository: https://charts.external-secrets.io
     condition: external-secrets.enabled
   - name: metrics-server
@@ -34,15 +34,15 @@ dependencies:
     repository: https://strimzi.io/charts/
     condition: strimzi-kafka-operator.enabled
   - name: coherence-operator
-    version: "3.6.0"
+    version: "3.6.2"
     repository: https://oracle.github.io/coherence-operator/charts
     condition: coherence-operator.enabled
   # Installs the OpenTelemetry Operator to enable auto-instrumentation via custom resources
   - name: opentelemetry-operator
-    version: "0.122.0"
+    version: "0.130.0"
     repository: https://open-telemetry.github.io/opentelemetry-helm-charts
     condition: opentelemetry-operator.enabled
   - name: oracle-database-operator
-    version: "0.2.0"
+    version: "0.3.0"
     repository: "file://charts/oracle-database-operator"
     condition: oracle-database-operator.enabled

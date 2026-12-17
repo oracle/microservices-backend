@@ -11,7 +11,7 @@ import yaml
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 CHART_DIR = REPOSITORY_ROOT / "helm" / "infra-charts" / "obaas"
 PREREQS_CHART_DIR = REPOSITORY_ROOT / "helm" / "infra-charts" / "obaas-prereqs"
-OPERATOR_ARCHIVE = PREREQS_CHART_DIR / "charts" / "oracle-database-operator-0.2.0.tgz"
+OPERATOR_ARCHIVE = PREREQS_CHART_DIR / "charts" / "oracle-database-operator-0.3.0.tgz"
 
 helm_bin = shutil.which("helm")
 pytestmark = pytest.mark.skipif(helm_bin is None, reason="helm binary not available on PATH")
@@ -188,7 +188,7 @@ def test_oci_existing_config_cannot_mix_inline_values():
 #     assert "helm.sh/hook: post-upgrade" in upgrade.stdout
 
 
-def test_operator_dependency_archive_is_locked_to_0_2_0():
+def test_operator_dependency_archive_is_locked_to_release_2_3_0():
     assert OPERATOR_ARCHIVE.is_file()
     result = subprocess.run(
         ["helm", "show", "chart", str(OPERATOR_ARCHIVE)],
@@ -198,4 +198,64 @@ def test_operator_dependency_archive_is_locked_to_0_2_0():
     )
 
     assert result.returncode == 0, result.stderr
-    assert "version: 0.2.0" in result.stdout
+    metadata = yaml.safe_load(result.stdout)
+    assert metadata["version"] == "0.3.0"
+    assert metadata["appVersion"] == "2.3.0"
+
+
+def test_prereqs_renders_oracle_database_operator_2_3_0():
+    result = subprocess.run(
+        [
+            "helm", "template", "contract", str(PREREQS_CHART_DIR),
+            "--namespace", "contract", "--include-crds",
+            "--kube-version", os.environ.get("HELM_KUBE_VERSION", "1.36.0"),
+            "--set", "oracle-database-operator.scope.mode=namespace",
+            "--set", "oracle-database-operator.scope.watchNamespaces[0]=tenant1",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    documents = _docs(result.stdout)
+    resources = {(doc["kind"], doc["metadata"]["name"]): doc for doc in documents}
+    deployment = resources["Deployment", "oracle-database-operator-controller-manager"]
+    manager = deployment["spec"]["template"]["spec"]["containers"][0]
+    assert manager["image"] == "container-registry.oracle.com/database/operator:2.3.0"
+
+    agent_factory = "agentfactories.privateai.oracle.com"
+    connection_manager = "connectionmanagers.network.oracle.com"
+    observer = resources["CustomResourceDefinition", "databaseobservers.observability.oracle.com"]
+    assert [version["name"] for version in observer["spec"]["versions"]] == ["v4"]
+    assert ("CustomResourceDefinition", agent_factory) in resources
+    assert ("CustomResourceDefinition", connection_manager) in resources
+
+    hook = resources["Job", "oracle-database-operator-crd-configuration"]
+    hook_args = hook["spec"]["template"]["spec"]["initContainers"][0]["args"]
+    assert {f"customresourcedefinition/{name}" for name in (agent_factory, connection_manager)} <= set(hook_args)
+
+    for kind in ("MutatingWebhookConfiguration", "ValidatingWebhookConfiguration"):
+        webhooks = [
+            rule
+            for doc in documents
+            if doc["kind"] == kind and doc["metadata"]["name"].startswith("oracle-database-operator-")
+            for webhook in doc["webhooks"]
+            for rule in webhook["rules"]
+        ]
+        assert any(rule["resources"] == ["connectionmanagers"] and rule["apiVersions"] == ["v4"] for rule in webhooks)
+        assert {version for rule in webhooks if "databaseobservers" in rule["resources"]
+                for version in rule["apiVersions"]} == {"v4"}
+
+    manager_rules = next(
+        doc["rules"] for doc in documents
+        if doc["kind"] == "ClusterRole"
+        and doc["metadata"]["name"].startswith("oracle-database-operator-")
+        and doc["metadata"]["name"].endswith("-manager-role")
+    )
+    for group, resource, verb in (
+        ("privateai.oracle.com", "agentfactories/status", "patch"),
+        ("network.oracle.com", "connectionmanagers", "watch"),
+        ("batch", "jobs", "create"),
+    ):
+        assert any(group in rule["apiGroups"] and resource in rule["resources"] and verb in rule["verbs"]
+                   for rule in manager_rules)

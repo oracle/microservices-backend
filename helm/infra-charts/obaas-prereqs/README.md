@@ -11,7 +11,7 @@ This chart must be installed **once per cluster** before installing any OBaaS in
 - **kube-state-metrics** - Kubernetes cluster state metrics
 - **strimzi-kafka-operator** - Kafka cluster management via CRDs
 - **clickhouse-operator CRDs** - Custom Resource Definitions for ClickHouse management (operator runs per-tenant namespace)
-- **oracle-database-operator** - Oracle Database lifecycle management via CRDs
+- **oracle-database-operator** - Oracle Database Operator 2.3.0 for database lifecycle management
 
 ## Installation
 
@@ -98,7 +98,7 @@ oracle-database-operator:
   # image:
   #   registry: myregistry.example.com
   #   repository: database/operator
-  #   tag: "2.2.0"
+  #   tag: "2.3.0"
   # crdConfiguration:
   #   image: myregistry.example.com/kubectl:v1.36.3
   # Uncomment to watch an existing namespace
@@ -107,6 +107,10 @@ oracle-database-operator:
   #   watchNamespaces:
   #     - tenant1
 ```
+
+Existing releases must apply the packaged 2.3.0 CRDs before upgrading this
+chart. Follow the [OBaaS upgrade guide](../../../docs-source/site/docs/upgrade/index.mdx#oracle-database-operator)
+for the DatabaseObserver API migration and CRD update.
 
 **AKS-specific note for metrics-server:**
 
