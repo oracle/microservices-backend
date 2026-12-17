@@ -3,7 +3,7 @@
 # spell-checker: ignore nindent freepdb1 oserror selectai sidb spfile sqlplus
 # spell-checker: ignore sqlcode sqlerror varchar nolog ptype sysdba tablespace tblspace
 
-{{- if .Values.database }}
+{{- if and .Values.database (eq (include "obaas.database.shouldInitialize" .) "true") }}
 ---
 # Database Initialization Scripts ConfigMap
 apiVersion: v1

@@ -170,7 +170,9 @@ Other platform components such as Eureka and Admin Server connect to the databas
 </details>
 
 :::tip[Bring Your Own Application User]
-To use a pre-existing database user instead of the auto-generated OBAAS_USER, create a Secret with your credentials and reference it via `database.authN.secretName`. The init script will skip user creation if the named user already exists in `DBA_USERS`.
+To use a fully provisioned database user, create a Secret with its credentials and reference it through `database.authN.secretName`. For an external database, omit `database.privAuthN.secretName`; the chart then skips its database initialization Job. Ensure the user already has the required privileges, quota, and schema objects.
+
+To let the chart create or reconcile the application user, provide `database.privAuthN.secretName`. The initialization Job skips user creation when the `database.authN` user already exists, but still reconciles its grants, quota, and required schema objects.
 :::
 
 ### Prerequisites
@@ -447,7 +449,7 @@ Connects to an existing OCI Autonomous Database (ADB-S) instead of deploying a d
    Python 3.12 or later is required to run the `oci_config.py` script.
    :::
 
-1. Create the privileged authentication secret for the `ADMIN` user. Replace `<db-name>` with the name of your database.
+1. To let the chart initialize the application user, create the privileged authentication secret for the `ADMIN` user. Replace `<db-name>` with the name of your database.
 
    ```bash
     kubectl -n <application-namespace> create secret generic <db-name>-db-priv-authn \
@@ -456,7 +458,7 @@ Connects to an existing OCI Autonomous Database (ADB-S) instead of deploying a d
       --from-literal=service=<db-name>_tp
    ```
 
-1. Optional: create the application user secret for `OBAAS_USER`. Replace `<db-name>` with the name of your database.
+1. Create the application user secret for `OBAAS_USER` when using a pre-provisioned user. It is optional when privileged initialization is enabled. Replace `<db-name>` with the name of your database.
 
    ```bash
     kubectl -n <application-namespace> create secret generic <db-name>-db-authn \
@@ -525,7 +527,10 @@ The script returns the OCID for the specified Autonomous Database, which can the
 
 **Installation:**
 
-The `--set database.authN.secretName=<app-user-secret>` argument is optional.
+Choose one credential mode:
+
+- Set `database.privAuthN.secretName` to let the chart initialize or reconcile the application user. `database.authN.secretName` is optional in this mode; if omitted, the chart generates application-user credentials.
+- Omit `database.privAuthN.secretName` and set `database.authN.secretName` to use a fully provisioned application user without running the privileged initialization Job.
 
 ```bash
 helm upgrade --install <app-release> obaas/obaas \
@@ -548,7 +553,7 @@ an Oracle Base DB or an on-premises Oracle AI Database.
 <details open>
 <summary>Prerequisites: Create required secrets before installing</summary>
 
-1. Create the privileged authentication secret for an appropriate admin user.
+1. To let the chart initialize the application user, create the privileged authentication secret for an appropriate admin user.
 
    ```bash
    kubectl -n <application-namespace> create secret generic <db-name>-db-priv-authn \
@@ -575,6 +580,8 @@ an Oracle Base DB or an on-premises Oracle AI Database.
   ```
 
 1. Review and update the database connection details in `examples/values-byodb.yaml`.
+
+To use a fully provisioned application user instead, omit `database.privAuthN.secretName` and set `database.authN.secretName`. In this mode, the chart does not run its privileged database initialization Job, so the application user must already have the required privileges, quota, and schema objects.
 
 </details>
 
