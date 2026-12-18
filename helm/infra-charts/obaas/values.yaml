@@ -725,12 +725,12 @@ database:
   sqlcl:
     image:
       repository: container-registry.oracle.com/database/sqlcl
-      tag: "26.2.2"
+      tag: "26.3.2"
 
   # For SIDB-FREE/ADB-FREE: container image configuration (exclude for ADB-S)
   image:
     repository: "container-registry.oracle.com/database/free"
-    tag: "23.26.3.0"
+    tag: "23.26.4.0"
 
   # For SIDB-FREE/ADB-FREE: persistent storage for database files.
   # Enabled by default; disable only when ephemeral database data is acceptable.

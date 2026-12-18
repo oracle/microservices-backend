@@ -40,8 +40,8 @@ k8s-infra:
 
 kafka:
   enabled: true
-  version: 4.2.0
-  metadataVersion: 4.2-IV1
+  version: 4.3.1
+  metadataVersion: 4.3-IV0
 
 otmm:
   commonConfiguration:
