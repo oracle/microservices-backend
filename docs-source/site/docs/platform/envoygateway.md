@@ -30,11 +30,16 @@ envoyProxy:
     targetCPUUtilizationPercentage: 60
 ```
 
-`Cluster` lets eligible load balancer backend nodes forward traffic to ready
-Envoy proxies on other workers. Set `externalTrafficPolicy` to `Local` if you
-require node-local forwarding or rely on client source-IP preservation. With
-`Local` and a node-backed load balancer, workers without a ready local proxy
-can fail the load balancer health check.
+`Cluster` is the default. Any eligible load balancer backend worker can forward
+traffic to a ready Envoy proxy, so you can scale the worker pool and the Envoy
+replica count independently. Forwarding to a proxy on another worker adds a
+network hop and can affect which source IP Envoy sees.
+
+Use `Local` when you need node-local forwarding or rely on client source-IP
+preservation. With a node-backed load balancer, only workers with a ready local
+proxy pass the Service health check. If you use client IPs for access rules,
+rate limits, or logging, verify which address Envoy sees with your load
+balancer configuration.
 
 By default, the scheduler prefers placing the three proxies on separate
 workers. `ScheduleAnyway` allows placement when an even spread is unavailable.
