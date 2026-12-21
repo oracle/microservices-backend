@@ -115,7 +115,7 @@ spec:
     - name: {{ $gatewayName }}
   rules:
     - backendRefs:
-        - name: {{ printf "%s-apisix-gateway" .Release.Name }}
+        - name: {{ include "apisix.fullname" .Subcharts.apisix }}-gateway
           port: {{ .Subcharts.apisix.Values.service.http.servicePort }}
       matches:
         - path:
