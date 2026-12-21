@@ -4,6 +4,11 @@
 {{- if (index .Values "apisix").enabled }}
 {{- if (index .Values "gateway-helm").enabled }}
 {{- $gw := index .Values "gateway-helm" }}
+{{- $gatewayName := printf "%s-envoy-apisix" .Release.Name }}
+{{- $proxy := .Values.envoyProxy | default (dict) }}
+{{- $spread := $proxy.topologySpread | default (dict) }}
+{{- $autoscaling := $proxy.autoscaling | default (dict) }}
+{{- $configureReplicas := and (not $autoscaling.enabled) (ne $proxy.replicas nil) }}
 {{- $legacyEnvoyImage := dig "config" "envoyGateway" "provider" "kubernetes" "envoyDeployment" "container" "image" "" $gw }}
 {{- $envoyImage := default $legacyEnvoyImage (dig "global" "images" "envoyProxy" "image" "" $gw) }}
 {{- $imageRegistry := dig "global" "imageRegistry" "" $gw }}
@@ -18,7 +23,8 @@
 {{- $envoyPullSecrets = dig "global" "imagePullSecrets" (list) $gw }}
 {{- end }}
 {{- $hasEnvoyPullSecrets := or $envoyPullSecrets .Values.global.imagePullSecrets .Values.global.imagePullSecretName }}
-{{- if $envoyImage }}
+{{- $renderEnvoyProxy := or $envoyImage $configureReplicas $spread.enabled $autoscaling.enabled $proxy.externalTrafficPolicy }}
+{{- if $renderEnvoyProxy }}
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
 metadata:
@@ -28,13 +34,48 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
+      {{- with $proxy.externalTrafficPolicy }}
+      envoyService:
+        externalTrafficPolicy: {{ . | quote }}
+      {{- end }}
+      {{- if or $configureReplicas $envoyImage $hasEnvoyPullSecrets $spread.enabled }}
       envoyDeployment:
+        {{- if $configureReplicas }}
+        replicas: {{ $proxy.replicas }}
+        {{- end }}
+        {{- if $envoyImage }}
         container:
           image: {{ $envoyImage | quote }}
-        {{- if $hasEnvoyPullSecrets }}
-        pod:
-          {{- include "obaas.imagePullSecrets" (dict "local" $envoyPullSecrets "global" .Values.global.imagePullSecrets "secretName" .Values.global.imagePullSecretName) | nindent 10 }}
         {{- end }}
+        {{- if or $hasEnvoyPullSecrets $spread.enabled }}
+        pod:
+          {{- if $hasEnvoyPullSecrets }}
+          {{- include "obaas.imagePullSecrets" (dict "local" $envoyPullSecrets "global" .Values.global.imagePullSecrets "secretName" .Values.global.imagePullSecretName) | nindent 10 }}
+          {{- end }}
+          {{- if $spread.enabled }}
+          topologySpreadConstraints:
+            - topologyKey: {{ $spread.topologyKey | quote }}
+              maxSkew: {{ $spread.maxSkew }}
+              whenUnsatisfiable: {{ $spread.whenUnsatisfiable | quote }}
+              labelSelector:
+                matchLabels:
+                  gateway.envoyproxy.io/owning-gateway-name: {{ $gatewayName | quote }}
+                  gateway.envoyproxy.io/owning-gateway-namespace: {{ .Release.Namespace | quote }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      {{- if $autoscaling.enabled }}
+      envoyHpa:
+        minReplicas: {{ $autoscaling.minReplicas }}
+        maxReplicas: {{ $autoscaling.maxReplicas }}
+        metrics:
+          - type: Resource
+            resource:
+              name: cpu
+              target:
+                type: Utilization
+                averageUtilization: {{ $autoscaling.targetCPUUtilizationPercentage }}
+      {{- end }}
 ---
 {{- end }}
 apiVersion: gateway.networking.k8s.io/v1
@@ -44,7 +85,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   controllerName: gateway.envoyproxy.io/gatewayclass-controller
-  {{- if $envoyImage }}
+  {{- if $renderEnvoyProxy }}
   parametersRef:
     group: gateway.envoyproxy.io
     kind: EnvoyProxy
@@ -55,7 +96,7 @@ spec:
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
-  name: {{ .Release.Name }}-envoy-apisix
+  name: {{ $gatewayName }}
   namespace: {{ .Release.Namespace }}
 spec:
   gatewayClassName: {{ .Release.Name }}-envoy-gateway
@@ -71,11 +112,11 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   parentRefs:
-    - name: {{ .Release.Name }}-envoy-apisix
+    - name: {{ $gatewayName }}
   rules:
     - backendRefs:
         - name: {{ printf "%s-apisix-gateway" .Release.Name }}
-          port: 80
+          port: {{ .Subcharts.apisix.Values.service.http.servicePort }}
       matches:
         - path:
             type: PathPrefix

@@ -159,6 +159,28 @@ eureka:
   # Override default resources if needed (defaults: cpu 250m-500m, memory 1Gi-1200Mi)
   resources: {}
 
+# Envoy proxy data plane
+envoyProxy:
+  # Use Local if node-local forwarding or source-IP preservation is required.
+  externalTrafficPolicy: Cluster
+
+  # Fixed replica count when autoscaling is disabled.
+  replicas: 3
+
+  # Prefer distributing replicas across workers.
+  topologySpread:
+    enabled: true
+    topologyKey: kubernetes.io/hostname
+    maxSkew: 1
+    whenUnsatisfiable: ScheduleAnyway
+
+  # Enable when the cluster provides CPU metrics through the Metrics API.
+  autoscaling:
+    enabled: false
+    minReplicas: 3
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 60
+
 gateway-helm:
   enabled: true
 
