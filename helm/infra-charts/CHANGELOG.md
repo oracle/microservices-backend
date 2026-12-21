@@ -11,7 +11,7 @@
 - Keep Eureka Jetty connections open for 90 seconds by default, longer than APISIX/OpenResty's pooled connection lifetime, to avoid intermittent registry refresh failures caused by stale keepalive connections.
 - Automatically register the required APISIX `opentelemetry` plugin_metadata via a sidecar container in the APISIX pod, eliminating the manual admin-API curl workaround and the recurring "plugin_metadata is required" warning.
 - Update Apache APISIX from 3.18.0 to 3.21.0 and its Helm chart from 2.17.0 to 3.1.0, replace the public default Admin API keys with retained Secret-backed credentials, and keep the OpenTelemetry metadata sidecar compatible with the new credential model.
-- Use `apisix.service.http.servicePort` for the Envoy `HTTPRoute` backend so it follows the configured APISIX Service port. The public Envoy HTTP listener stays on port `80`.
+- Make the Envoy `HTTPRoute` follow the APISIX gateway Service name and HTTP port, including overrides. The public Envoy HTTP listener stays on port `80`.
 - Update cert-manager from v1.21.2 to v1.21.3, including its security fixes, ACME ARI renewal-loop fix, stricter next-private-key Secret ownership checks, and ACME solver image inventory.
 - Update Strimzi Kafka Operator from 1.2.0 to 1.3.1 while retaining Kafka 4.3.1, and document the required v1 custom-resource and Buildah compatibility checks.
 - Allow `ADB-S` and `OTHER` deployments to use a fully provisioned application user through `database.authN.secretName` without privileged database credentials. When `database.privAuthN.secretName` is omitted, the chart skips its privileged database initialization Job.
