@@ -550,3 +550,5 @@ opentofu/**/*.auto.tfvars
 # Local Helm chart development symlink
 opentofu/**/cfgmgt/helm
 opentofu/cfgmgt/stage/*
+# Personal Claude Code config and skills
+.claude/

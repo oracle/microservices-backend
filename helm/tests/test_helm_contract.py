@@ -80,6 +80,32 @@ def test_envoy_gateway_accepts_the_shared_private_registry_secret():
     assert ratelimit["pod"]["imagePullSecrets"] == expected
 
 
+@pytest.mark.parametrize(
+    ("settings", "service_name", "service_port"),
+    [
+        ((), "contract-apisix-gateway", 80),
+        (
+            ("apisix.fullnameOverride=custom-apisix", "apisix.service.http.servicePort=8081"),
+            "custom-apisix-gateway",
+            8081,
+        ),
+    ],
+)
+def test_envoy_route_uses_the_apisix_gateway_service(settings, service_name, service_port):
+    result = _render(*settings)
+    assert result.returncode == 0, result.stderr
+    resources = {(item["kind"], item["metadata"]["name"]): item for item in _docs(result.stdout)}
+
+    service = resources["Service", service_name]
+    route = resources["HTTPRoute", "contract-envoy-apisix-all-hosts"]
+    gateway = resources["Gateway", "contract-envoy-apisix"]
+    assert service["spec"]["ports"][0]["port"] == service_port
+    assert route["spec"]["rules"][0]["backendRefs"] == [
+        {"name": service_name, "port": service_port}
+    ]
+    assert gateway["spec"]["listeners"][0]["port"] == 80
+
+
 def test_fresh_signoz_uses_published_app_and_collector_with_keeper():
     result = _render()
     assert result.returncode == 0, result.stderr

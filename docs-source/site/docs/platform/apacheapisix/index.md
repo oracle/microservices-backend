@@ -71,6 +71,13 @@ Oracle Backend for Microservices and AI deploys the Apache APISIX Gateway and
 embedded dashboard in the OBaaS application namespace. The gateway is exposed
 through the configured cluster access option.
 
+When Envoy Gateway is enabled, the OBaaS `HTTPRoute` forwards requests to the
+APISIX gateway Service on the port configured by
+`apisix.service.http.servicePort`, which defaults to `80`. To change the
+backend port, set that value in your Helm values file. The chart uses the same
+value for the Service and the route backend. The Envoy Gateway HTTP listener
+stays on port `80`.
+
 To access the Apache APISIX APIs, use `kubectl port-forward` to create a secure
 channel to the Admin API Service:
 
